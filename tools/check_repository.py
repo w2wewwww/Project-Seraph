@@ -53,6 +53,11 @@ def check(root: Path):
         for number, line in enumerate(text.splitlines(), 1):
             if PRIVATE_MARKER.search(line) or TOKEN_PATTERN.search(line):
                 failures.append({'path': str(relative), 'line': number, 'reason': 'private credential material'})
+    for module, package in [('offlinehelper-lsposed', 'org.seraph.offlinehelper'), ('shopfix-lsposed', 'org.seraph.shopfix')]:
+        for name, expected in [('xposed_init', package + '.ModuleEntry'), ('native_init', 'libseraph_' + package.rsplit('.', 1)[-1] + '.so')]:
+            path = root / 'android' / module / 'assets' / name
+            if not path.is_file() or path.read_text(encoding='utf-8').strip() != expected:
+                failures.append({'path': str(path.relative_to(root)), 'reason': 'required LSPosed module entry missing or mismatched'})
     readme = (root / 'README.md').read_text(encoding='utf-8')
     if not readme.startswith('# Project Seraph\n'):
         failures.append({'path': 'README.md', 'reason': 'project title mismatch'})
