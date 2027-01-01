@@ -17,6 +17,8 @@ Use the Go version declared in each component's `go.mod`:
 python3 tools/run_checks.py --go --go-bin /absolute/path/to/go
 ```
 
+The repair-vault unit fixtures intentionally require root-owned temporary checkpoint metadata. Run them only in an isolated root test workspace; CI does this explicitly with `sudo` and never against a phone's real vault. Do not relax the production owner checks to make an unprivileged test pass.
+
 PostgreSQL integration fixtures require a disposable database. The backend uses `LILYPAD_TEST_DSN`; do not set it to a live server database. Unconfigured integration tests skip rather than touch personal state.
 
 ## Server binaries

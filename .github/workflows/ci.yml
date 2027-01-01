@@ -69,10 +69,15 @@ jobs:
         working-directory: ${{ matrix.module }}
         run: go vet ./...
       - name: Unit and disposable PostgreSQL integration tests
+        if: matrix.module != 'android/repair-vault'
         working-directory: ${{ matrix.module }}
         env:
           LILYPAD_TEST_DSN: postgres://seraph_ci:seraph_ci_disposable@127.0.0.1:5432/seraph_ci?sslmode=disable
         run: go test -p 1 ./...
+      - name: Root-owned checkpoint fixtures in disposable CI workspace
+        if: matrix.module == 'android/repair-vault'
+        working-directory: ${{ matrix.module }}
+        run: sudo "$(command -v go)" test -buildvcs=false -p 1 ./...
 
   android-plugin-build:
     if: github.event_name == 'workflow_dispatch' && inputs.build_android_plugins
