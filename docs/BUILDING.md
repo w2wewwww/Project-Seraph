@@ -27,7 +27,7 @@ python3 tools/build_server.py --target windows-amd64 --output /absolute/path/to/
 python3 tools/build_server.py --target android-arm64 --output /absolute/path/to/build-android
 ```
 
-The builder does not initialize a database, start services, install APKs, or read signing keys. Android Go binaries use the existing 16 KiB-compatible link alignment setting. You must separately supply PostgreSQL/runtime packaging inputs for a complete phone-local deployment.
+The builder does not initialize a database, start services, install APKs, or read signing keys. The repair-vault checkpoint helper is a Linux/Android component and is excluded from the Windows binary set. Android Go binaries use the existing 16 KiB-compatible link alignment setting. You must separately supply PostgreSQL/runtime packaging inputs for a complete phone-local deployment.
 
 ## Android helper modules
 

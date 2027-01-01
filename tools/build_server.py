@@ -27,6 +27,10 @@ def main():
     flags = '-s -w' + (' -R=16384' if goos == 'android' else '')
     suffix = '.exe' if goos == 'windows' else ''
     builds = [('lilypad', 'upstream/lilypad-lilypad-v0.2.0', './cmd/lilypad'), ('seraph-admin', 'android/server-kit', './cmd/seraph-admin'), ('seraph-supervisor', 'android/server-kit', './cmd/seraph-supervisor'), ('seraph-master', 'android/server-kit', './cmd/seraph-master'), ('seraph-repair-vault', 'android/repair-vault', '.')]
+    # The checkpoint helper uses Linux/Android filesystem primitives; it is
+    # not part of the Windows game/admin server binary set.
+    if goos == 'windows':
+        builds = [item for item in builds if item[0] != 'seraph-repair-vault']
     records = []
     for name, module, package in builds:
         path = output / f'{name}-{args.target}{suffix}'

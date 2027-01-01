@@ -17,12 +17,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
-	"unsafe"
+
+	"golang.org/x/sys/unix"
 )
 
 const kit = "2026.12.30-r1"
@@ -796,19 +796,8 @@ func safeParents(base, path string, owner int) error {
 	return nil
 }
 func publishNewDirectory(src, dst string) error {
-	a, err := syscall.BytePtrFromString(src)
-	if err != nil {
-		return err
-	}
-	b, err := syscall.BytePtrFromString(dst)
-	if err != nil {
-		return err
-	}
-	_, _, e := syscall.Syscall6(syscall.SYS_RENAMEAT2, ^uintptr(99), uintptr(unsafe.Pointer(a)), ^uintptr(99), uintptr(unsafe.Pointer(b)), 1, 0)
-	runtime.KeepAlive(a)
-	runtime.KeepAlive(b)
-	if e != 0 {
-		return e
-	}
-	return nil
+	// Use the maintained architecture-specific wrapper. The legacy syscall
+	// package exposes SYS_RENAMEAT2 on ARM64 but not Linux AMD64. Keep the
+	// exact atomic no-replace behavior; an existing checkpoint is never replaced.
+	return unix.Renameat2(unix.AT_FDCWD, src, unix.AT_FDCWD, dst, unix.RENAME_NOREPLACE)
 }
