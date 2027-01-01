@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose an improvement with clear boundaries.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe supported platforms and how the existing isolation/integrity boundaries remain intact.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and validation
+      description: Include tests or evidence needed; do not attach personal data or game assets.

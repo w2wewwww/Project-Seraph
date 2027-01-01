@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a reproducible issue with sanitized evidence.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never upload original game files, accounts, saved progress, keys/tokens,
+        packet captures, full request/response bodies, or unreviewed logs.
+        Report vulnerabilities privately as described in SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Source commit and component version
+      placeholder: main commit / manager / helper / server version
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, CPU/ABI, relevant runtime and toolchain versions; no identifiers or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include expected and actual behavior and sanitized error codes.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests and observations
+      description: Distinguish compilation, fixtures, integration tests, and actual device observations.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy and scope
+      options:
+        - label: I have removed credentials, account data, original game files, and raw captures.
+          required: true

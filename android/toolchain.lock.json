@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "host": "windows-x64",
+  "androidApi": 36,
+  "components": [
+    {
+      "name": "ndk",
+      "package": "ndk;30.0.16248370",
+      "version": "30.0.16248370",
+      "url": "https://dl.google.com/android/repository/android-ndk-r30-windows.zip",
+      "filename": "android-ndk-r30-windows.zip",
+      "bytes": 727980788,
+      "hashAlgorithm": "sha1",
+      "hash": "9bf167a1985fa7d4a036186b78f702eab9179408",
+      "destination": "sdk/ndk/30.0.16248370",
+      "format": "zip",
+      "stripSingleRoot": true
+    },
+    {
+      "name": "cmake",
+      "package": "cmake;4.1.2",
+      "version": "4.1.2",
+      "url": "https://dl.google.com/android/repository/cmake-4.1.2-windows.zip",
+      "filename": "cmake-4.1.2-windows.zip",
+      "bytes": 21045753,
+      "hashAlgorithm": "sha1",
+      "hash": "06bc3fe29aa49297dcc11a2ffe3a999445df05ae",
+      "destination": "sdk/cmake/4.1.2",
+      "format": "zip",
+      "stripSingleRoot": true
+    },
+    {
+      "name": "build-tools",
+      "package": "build-tools;36.0.0",
+      "version": "36.0.0",
+      "url": "https://dl.google.com/android/repository/build-tools_r36_windows.zip",
+      "filename": "build-tools_r36_windows.zip",
+      "bytes": 58699878,
+      "hashAlgorithm": "sha1",
+      "hash": "f16ccffd34de8790dede813a6c7d8e2c11a27b50",
+      "destination": "sdk/build-tools/36.0.0",
+      "format": "zip",
+      "stripSingleRoot": true
+    },
+    {
+      "name": "platform",
+      "package": "platforms;android-36",
+      "version": "36",
+      "url": "https://dl.google.com/android/repository/platform-36_r02.zip",
+      "filename": "platform-36_r02.zip",
+      "bytes": 65878410,
+      "hashAlgorithm": "sha1",
+      "hash": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+      "destination": "sdk/platforms/android-36",
+      "format": "zip",
+      "stripSingleRoot": true
+    },
+    {
+      "name": "jdk",
+      "version": "21.0.13+100000002.0.LTS",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+      "filename": "OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+      "bytes": 205447663,
+      "hashAlgorithm": "sha256",
+      "hash": "bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2",
+      "destination": "jdk",
+      "format": "zip",
+      "stripSingleRoot": true
+    },
+    {
+      "name": "apktool",
+      "version": "3.0.3",
+      "url": "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar",
+      "filename": "apktool_3.0.3.jar",
+      "bytes": 15478013,
+      "hashAlgorithm": "sha256",
+      "hash": "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423",
+      "destination": "apktool",
+      "format": "file",
+      "stripSingleRoot": false
+    }
+  ]
+}

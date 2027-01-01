@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.22)
+project(seraph_offlinehelper LANGUAGES CXX)
+if(NOT ANDROID OR NOT ANDROID_ABI STREQUAL "arm64-v8a")
+  message(FATAL_ERROR "Use the Android NDK for arm64-v8a")
+endif()
+add_library(seraph_offlinehelper SHARED runtime.cpp)
+target_compile_features(seraph_offlinehelper PRIVATE cxx_std_17)
+set(HELPER_VERSION "0.2.5" CACHE STRING "Module version")
+set(HELPER_SOURCE "unknown" CACHE STRING "Actual source fingerprint")
+target_compile_definitions(seraph_offlinehelper PRIVATE _FORTIFY_SOURCE=2 SERAPH_HELPER_VERSION="${HELPER_VERSION}" SERAPH_HELPER_SOURCE="${HELPER_SOURCE}")
+target_compile_options(seraph_offlinehelper PRIVATE -Wall -Wextra -Wpedantic -Werror -fvisibility=hidden -fstack-protector-strong -ffp-contract=off)
+target_link_options(seraph_offlinehelper PRIVATE -Wl,--no-undefined -Wl,--no-undefined-version -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-z,relro,-z,now)
+# Bionic provides ceill and other long-double math functions through libm.
+# Keep the explicit dependency in every build path, including manual Linux builds.
+target_link_libraries(seraph_offlinehelper PRIVATE log dl m)

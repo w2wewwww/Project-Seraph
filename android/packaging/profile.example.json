@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "package": "com.heavenburnsred.seraph",
+  "gameVersion": "6.13.0",
+  "gameVersionCode": 4696,
+  "programProfileId": "hbr-6.13.0-4696",
+  "updateProtocol": 1,
+  "resourceVersion": "6.13.0",
+  "assetHash": "ac88a6545d2eddd59f2bab758b4f9f6c15f99903",
+  "expectedIl2cppBuildId": "4618a298c531e54fcff819fbf369619749e3b3c5",
+  "expectedAssemblyCount": 191,
+  "networkEnabled": false,
+  "redirectEnabled": false,
+  "officialCdnEnabled": false,
+  "apiBase": "http://127.0.0.1:18443",
+  "platformBase": "http://127.0.0.1:18443",
+  "clockEndpoint": "http://127.0.0.1:18767/api/client/server-clock",
+  "resourceSocket": "@seraph.resources.v1"
+}

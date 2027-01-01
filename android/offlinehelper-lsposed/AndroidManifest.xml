@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.seraph.offlinehelper">
+    <queries><package android:name="com.heavenburnsred.seraph" /></queries>
+    <application android:label="Seraph 离线辅助 LSPosed" android:allowBackup="false" android:extractNativeLibs="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="游戏内浮窗：队伍属性、SP、迷宫与模拟战辅助；拖动透明悬浮球打开。" />
+        <meta-data android:name="xposedminversion" android:value="93" />
+        <meta-data android:name="xposedsharedprefs" android:value="true" />
+        <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
+    </application>
+</manifest>

@@ -1,0 +1,6 @@
+id=seraph_native_host
+name=Seraph Native Server Host
+version=0.2.27
+versionCode=60
+author=Seraph Manager
+description=Runs the phone-local Seraph services outside the Android app freezer

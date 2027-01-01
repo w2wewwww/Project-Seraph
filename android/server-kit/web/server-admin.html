@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务器后台 · 排期与时间管理</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e3e6ea; --ink:#1f2329; --sub:#6b7280;
+    --green:#188038; --red:#c5221f; --amber:#b45309; --blue:#1a66cc; --violet:#6d28d9; --gray:#9ca3af;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{background:#111827;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;font-weight:600}
+  header .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  header .tab{padding:5px 14px;border-radius:6px;background:#374151;color:#d1d5db;font-size:13px;cursor:pointer}
+  header .tab.on{background:#fff;color:#111827;font-weight:600}
+  header .sp{flex:1}
+  #clock{font-variant-numeric:tabular-nums;color:#9ca3af;font-size:13px}
+  #userbox{display:flex;gap:8px;align-items:center}
+  #userbox input{padding:6px 8px;border-radius:6px;border:1px solid #4b5563;background:#1f2937;color:#fff;width:280px}
+  .btn{padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:13px}
+  .btn:hover{background:#f3f4f6}
+  .btn.pri{background:#1a66cc;border-color:#1a66cc;color:#fff}
+  .btn.pri:hover{background:#1558b8}
+  main{max-width:1280px;margin:0 auto;padding:16px 20px 48px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card .k{font-size:12px;color:var(--sub)}
+  .card .v{font-size:16px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;border:1px solid transparent}
+  .tag.on{background:#e6f4ea;color:var(--green);border-color:#b7e1c1}
+  .tag.off{background:#fdecea;color:var(--red);border-color:#f5c6c4}
+  #err{margin:6px 16px;padding:10px 14px;background:#fdecea;color:var(--red);border:1px solid #f5c6c4;border-radius:8px;display:none}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .bar input[type=search]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;width:300px;background:#fff}
+  .bar input[type=datetime-local]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:250px;background:#fff;color:var(--ink);font-family:inherit}
+  .btn:disabled{opacity:.5;cursor:default}
+  .bar select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .bar label{color:var(--sub);font-size:13px;display:flex;gap:5px;align-items:center}
+  .bar .sp{flex:1}
+  #count{color:var(--sub);font-size:13px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  thead th{background:#f9fafb;color:var(--sub);text-align:left;font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0}
+  th.sortable{cursor:pointer;user-select:none;color:var(--blue)}
+  th.sortable:hover{background:#eef2f7}
+  th.sortable .ind{font-size:11px;margin-left:3px}
+  tbody td{padding:7px 10px;border-bottom:1px solid #eef0f3;vertical-align:middle}
+  tbody tr:hover{background:#f8fafc}
+  .num{font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .dot.s{background:var(--green)} .dot.u{background:var(--gray)}
+  .st-open{color:var(--green);font-weight:600} .st-ended{color:var(--red)} .st-upcoming{color:var(--blue)}
+  .st-always{color:var(--violet)} .st-period{color:var(--amber)} .st-missing{color:var(--gray)} .st-off{color:var(--gray)}
+  .cntBtn{cursor:pointer;text-decoration:underline dotted;font-variant-numeric:tabular-nums}
+  select.ovr{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
+  select.ovr.eff-open{border-color:#b7e1c1;background:#f2fbf4}
+  .ovb{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin-left:6px;background:#fff3cd;color:#8a5a00;border:1px solid #f0d68a}
+  .ovb.c{background:#e8e8e8;color:#555;border-color:#ccc}
+  .ovb.w{background:#ede7fb;color:var(--violet);border-color:#d3c4f2}
+  .winRow td{background:#fbfaff;border-top:1px dashed #d3c4f2;border-bottom:1px dashed #d3c4f2;padding:10px}
+  .winRow input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-family:Consolas,monospace;font-size:12px;width:190px;background:#fff}
+  .winRow .lab{color:var(--sub);font-size:12px}
+  .winRow .btn{margin-left:6px}
+  .mono{font-family:Consolas,monospace;font-size:12px;color:#374151}
+  .sub{color:var(--sub);font-size:12px}
+  #toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:480px}
+  #toast.show{opacity:.95}
+  .picklist{max-height:220px;overflow-y:auto;border:1px solid #374151;border-radius:6px;margin-top:6px;background:#0b1220}
+  .pickrow{padding:4px 10px;cursor:pointer;color:#d1d5db;font-size:13px}
+  .pickrow:hover{background:#1f2937}
+  .pickrow .mono{color:#66c0f4;margin-right:8px}
+  .pickrow.sel{background:#1f2937;color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>lilypad 服务器后台</h1>
+  <nav class="tabs">
+    <button class="tab on" id="tabPools">卡池管理</button>
+    <button class="tab" id="tabPacks">礼包管理</button>
+    <button class="tab" id="tabGifts">礼物箱</button>
+    <button class="tab" id="tabEvents">活动排期</button>
+    <button class="tab" id="tabExchanges">交换所排期</button>
+    <button class="tab" id="tabClock">服务器时间</button>
+  </nav>
+  <span class="sp"></span>
+  <span id="clock">JST --:--:--</span>
+  <a class="btn" href="/save/" style="text-decoration:none">存档后台</a>
+  <span id="userbox">
+    <input id="tok" type="password" placeholder="管理令牌（adminToken）" autocomplete="off">
+    <button class="btn pri" id="btnLogin">登录</button>
+    <button class="btn" id="btnLogout" style="display:none">退出</button>
+  </span>
+</header>
+<div id="err"></div>
+<main>
+  <div id="pageClock" style="display:none">
+  <section class="cards">
+    <div class="card"><div class="k">游戏服务器时间（JST）</div><div class="v num" id="clockGameNow">—</div><div class="sub"><span class="tag off" id="clockMode">等待连接</span></div></div>
+    <div class="card"><div class="k">系统实时时间（JST）</div><div class="v num" id="clockRealNow">—</div><div class="sub">作为正常走时的基准</div></div>
+    <div class="card"><div class="k">时间偏移</div><div class="v num" id="clockOffset">—</div><div class="sub" id="clockSaved">登录后读取设置</div></div>
+  </section>
+  <section class="card">
+    <div class="k">设定日期和时间（JST / UTC+9）</div>
+    <div class="bar" style="margin:14px 0">
+      <input id="clockInput" type="datetime-local" step="1" min="2000-01-01T00:00:00" max="2099-12-31T23:59:59" aria-label="服务器日期和时间（JST）">
+      <button class="btn pri clock-edit" id="btnClockApply" disabled>应用时间</button>
+      <button class="btn clock-edit" id="btnClockCurrent" disabled>填入当前服务器时间</button>
+      <button class="btn clock-edit" id="btnClockReset" disabled>恢复系统实时</button>
+    </div>
+    <p class="sub">设置后仍按正常速度推进。客户端日历、活动排期、交换所和每日刷新会使用调整后的时间；设置保存后，重启服务仍有效。回拨时间不会重新发放已领取的每日奖励。</p>
+  </section>
+  <section class="card" style="margin-top:18px">
+    <div class="k">快捷调整</div>
+    <div class="bar" style="margin:14px 0">
+      <button class="btn clock-edit" data-clock-shift="-86400" disabled>后退 1 天</button>
+      <button class="btn clock-edit" data-clock-shift="-3600" disabled>后退 1 小时</button>
+      <button class="btn clock-edit" data-clock-shift="3600" disabled>前进 1 小时</button>
+      <button class="btn clock-edit" data-clock-shift="86400" disabled>前进 1 天</button>
+      <span class="sp"></span>
+      <button class="btn" id="btnClockRefresh">刷新同步</button>
+    </div>
+    <p class="sub" id="clockSyncState">时间每秒更新，客户端自动同步。</p>
+  </section>
+  </div>
+  <div id="pagePools">
+  <section class="cards">
+    <div class="card"><div class="k">运行模式</div><div class="v"><span id="modeTag" class="tag off">…</span></div><div class="sub" id="modeHint"></div></div>
+    <div class="card"><div class="k">服务器当前时间（JST）</div><div class="v num" id="nowJst">—</div><div class="sub" id="nowLocal"></div></div>
+    <div class="card"><div class="k">实际生效卡池</div><div class="v num" id="effCnt">—</div><div class="sub">app/start 下发给客户端的列表</div></div>
+    <div class="card"><div class="k">卡池总数 / master</div><div class="v num" id="shopCnt">—</div><div class="sub" id="masterTag"></div></div>
+    <div class="card"><div class="k">手动覆盖</div><div class="v num" id="ovrCnt">0</div><div class="sub mono" id="ovrFile"></div></div>
+  </section>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="搜索 ID / 名称 / 标签 / releaseLabel">
+    <select id="fsel">
+      <option value="all">全部状态</option>
+      <option value="open">开放中 open</option>
+      <option value="upcoming">未开始 upcoming</option>
+      <option value="ended">已结束 ended</option>
+      <option value="always">永久 always</option>
+      <option value="period">周期限定 period</option>
+      <option value="missing">缺记录 missing</option>
+    </select>
+    <label><input type="checkbox" id="feff">只看生效</label>
+    <label><input type="checkbox" id="fov">只看有覆盖</label>
+    <span class="sp"></span>
+    <span id="count"></span>
+    <button class="btn" id="btnRefresh">刷新</button>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th>生效</th><th>ID</th><th>名称</th><th>lotteryShopId</th><th>releaseLabel</th>
+      <th>开窗（JST）</th><th class="sortable" id="thClose" title="点击按闭窗时间排序：正序 / 倒序 / 默认">闭窗（JST）<span class="ind" id="sortInd">⇅</span></th><th>状态</th><th>覆盖</th>
+    </tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <p class="sub">说明：官方时间窗（MasterRelease）决定默认开闭；「强制开放 / 强制关闭」与「自定义窗口」都写入服务器覆盖文件，10 秒内在下发列表中生效，选回「自动」即撤销并回退官方窗口。同一池同时只保留一种覆盖。闭窗只挡新开张，已开始的登录奖励会继续发放。点「闭窗（JST）」表头可切换正序/倒序/默认（按 ID），无闭窗时间的池（永久/缺记录）在正序排最后、倒序排最前。</p>
+  </div>
+  <div id="pagePacks" style="display:none">
+  <section class="cards">
+    <div class="card"><div class="k">startdash 窗口</div><div class="v"><span id="pSdTag" class="tag off">…</span></div><div class="sub" id="pSdHint">建号起 7 天（官方原义）</div></div>
+    <div class="card"><div class="k">服务器当前时间（JST）</div><div class="v num" id="pNowJst">—</div><div class="sub" id="pNowLocal"></div></div>
+    <div class="card"><div class="k">实际生效礼包</div><div class="v num" id="pEffCnt">—</div><div class="sub">productlist 下发给客户端的列表</div></div>
+    <div class="card"><div class="k">全量 listing</div><div class="v num" id="pCnt">—</div><div class="sub">在架 + 库外历史旧包（master 全目录）</div></div>
+    <div class="card"><div class="k">手动覆盖</div><div class="v num" id="pOvrCnt">0</div><div class="sub mono">shop-pack-overrides.json</div></div>
+  </section>
+  <div class="bar">
+    <input id="qP" type="search" placeholder="搜索 ID / 名称 / releaseLabel">
+    <label><input type="checkbox" id="pfeff">只看生效</label>
+    <label><input type="checkbox" id="pfov">只看有覆盖</label>
+    <label><input type="checkbox" id="poff">只看货架外（历史旧包）</label>
+    <span class="sp"></span>
+    <span id="pcount"></span>
+    <button class="btn" id="btnPRefresh">刷新</button>
+  </div>
+  <table>
+    <thead><tr>
+      <th>生效</th><th>ID</th><th>名称</th><th>页签</th><th>releaseLabel</th><th>生效窗口</th>
+      <th>开窗（JST）</th><th class="sortable" id="thPClose" title="点击按闭窗时间排序：正序 / 倒序 / 默认">闭窗（JST）<span class="ind" id="psortInd">⇅</span></th><th>状态</th><th>次数</th><th>覆盖</th>
+    </tr></thead>
+    <tbody id="tbP"></tbody>
+  </table>
+  <p class="sub">说明：货架由服务器按官方时间窗（优先 _home 变体）自动上下线；「强制开放 / 强制关闭 / 自定义窗口」写入 shop-pack-overrides.json 并立即生效，选回「自动」即撤销。startdash 系（建号 7 天窗口）也可被覆盖：强开=无视建号时长上架，强关=下架。</p>
+  </div>
+  <div id="pageGifts" style="display:none">
+  <section class="cards">
+    <div class="card"><div class="k">目标账号</div><div class="v num" id="gUid">—</div><div class="sub">列表读取的账号（发放可另行指定）</div></div>
+    <div class="card"><div class="k">待领取</div><div class="v num" id="gPending">—</div><div class="sub">user_server_gift 未领取行数</div></div>
+    <div class="card"><div class="k">已领取</div><div class="v num" id="gDone">—</div><div class="sub">历史领取行数</div></div>
+  </section>
+  <div class="card" style="margin:14px 20px">
+    <div class="k">发放道具到礼物箱</div>
+    <div class="bar" style="margin:10px 0">
+      <label>目标账号 <input id="gAccount" type="text" placeholder="留空=最新账号" style="width:170px"></label>
+      <label>类别 <select id="gCat">
+        <option value="1">道具</option>
+        <option value="12">期限道具</option>
+        <option value="99">有償クォーツ</option>
+      </select></label>
+      <label>道具ID <input id="gItem" type="text" placeholder="可搜索选择，也可手填" style="width:150px"></label>
+      <span id="gPickName" class="sub"></span>
+      <label>数量 <input id="gNum" type="text" value="1" style="width:80px"></label>
+      <label>有效期(天) <input id="gLife" type="text" value="30" style="width:70px"></label>
+      <button class="btn pri" id="btnGrant">发放</button>
+    </div>
+    <div class="bar" style="margin:6px 0">
+      <label>道具类别 <select id="gPickCat" style="max-width:380px"></select></label>
+      <label>道具搜索 <input id="gSearch" type="text" placeholder="名称/ID 模糊查找，点选回填" style="width:240px"></label>
+      <span class="sub" id="gPickCnt"></span>
+    </div>
+    <div id="gPick" class="picklist" style="max-height:320px;overflow:auto"></div>
+    <div class="bar" style="margin:6px 0">
+      <label>按奖励组发放 <input id="gGroup" type="text" placeholder="Reward.xxx" style="width:230px"></label>
+      <button class="btn" id="btnGrantGroup">按组发放</button>
+      <span class="sp"></span>
+      <button class="btn" id="btnGRefresh">刷新礼物箱</button>
+    </div>
+    <div class="sub">道具类别：1=道具 12=期限道具 99=有償クォーツ（领取时入账有償钱包，用途：購入獲得アイテム）。数量为发放份数；有效期默认 30 天。</div>
+  </div>
+  <table>
+    <thead><tr><th>礼物ID</th><th>类别</th><th>道具ID</th><th>数量</th><th>状态</th><th>登记时间</th><th>过期时间</th><th>操作</th></tr></thead>
+    <tbody id="tbG"></tbody>
+  </table>
+  <p class="sub">说明：发放写入 user_server_gift 表，客户端下一次同步即可在礼物箱看到并领取。行按登记时间倒序。</p>
+  </div>
+<div id="pageEvents" style="display:none">
+  <section class="cards">
+    <div class="card"><div class="k">开放中</div><div class="v num" id="evOpen">—</div><div class="sub">按服务器时间判定的开放活动数</div></div>
+    <div class="card"><div class="k">活动总数</div><div class="v num" id="evTotal">—</div><div class="sub">SideEvent + ScoreAttack + PickUp + Conquest</div></div>
+    <div class="card"><div class="k">服务器时间</div><div class="v num" id="evNow">—</div><div class="sub">lilypad 当前 unix 时间</div></div>
+  </section>
+  <div class="card" style="margin:14px 20px">
+    <div class="bar" style="margin:6px 0">
+      <label>筛选 <input id="evQ" type="text" placeholder="名称/label/ID 模糊查找" style="width:240px"></label>
+      <label>类型 <select id="evKind">
+        <option value="">全部</option>
+        <option value="side">剧情活动 SideEvent</option>
+        <option value="score">ScoreAttack</option>
+        <option value="pickup">PickUp</option>
+        <option value="conquest">Conquest</option>
+        <option value="wave">遭遇战</option>
+        <option value="dimension">恒星扫荡战线</option>
+        <option value="hardmodeex">异时层EX</option>
+      </select></label>
+      <label>状态 <select id="evState">
+        <option value="">全部</option>
+        <option value="open">开放中</option>
+        <option value="upcoming">未开始</option>
+        <option value="closed">已结束</option>
+        <option value="nogate">无时间窗</option>
+      </select></label>
+      <span class="sp"></span>
+      <button class="btn" id="btnEvRefresh">刷新活动排期</button>
+    </div>
+    <div class="sub">下面按 JST 显示生效排期；可手动调整开放状态和时间窗。交换所请使用独立的“交换所排期”页面。</div>
+  </div>
+  <table>
+    <thead><tr><th>类型</th><th>ID</th><th>名称</th><th>releaseLabel</th><th>开窗（JST）</th><th>闭窗（JST）</th><th>状态</th><th>剩余/倒计时</th><th>解锁条件</th><th>排期覆盖</th></tr></thead>
+    <tbody id="tbEv"></tbody>
+  </table>
+  <p class="sub">说明：数据来自 master data 的 MasterSideEvent / MasterScoreAttackEvent / MasterEventPickUp / MasterConquest 与 MasterRelease 窗口，每行状态由服务端按当前时间求值。</p>
+</div>
+<div id="pageExchanges" style="display:none">
+  <section class="cards">
+    <div class="card"><div class="k">开放中</div><div class="v num" id="exOpen">—</div><div class="sub">按交换所自身排期和手动设置判定</div></div>
+    <div class="card"><div class="k">交换所总数</div><div class="v num" id="exTotal">—</div><div class="sub">活动限定、卡池积分及常驻交换所</div></div>
+    <div class="card"><div class="k">手动调整</div><div class="v num" id="exManual">—</div><div class="sub">选择“自动”恢复原始排期</div></div>
+    <div class="card"><div class="k">服务器时间（JST）</div><div class="v num" id="exNow">—</div><div class="sub">所有自定义时间均使用 JST</div></div>
+  </section>
+  <div class="card" style="margin:14px 20px">
+    <div class="bar" style="margin:6px 0">
+      <label>搜索 <input id="exQ" type="text" placeholder="名称 / ID / 标签 / 兑换货币" style="width:260px"></label>
+      <label>类型 <select id="exKind"><option value="">全部</option><option value="limited">活动限定</option><option value="lottery">卡池积分</option><option value="regular">常驻 / 其他</option></select></label>
+      <label>状态 <select id="exState"><option value="">全部</option><option value="open">开放中</option><option value="upcoming">未开始</option><option value="closed">已关闭 / 结束</option></select></label>
+      <label>调整 <select id="exOv"><option value="">全部</option><option value="manual">手动调整</option><option value="auto">自动排期</option></select></label>
+      <span class="sp"></span><span id="exCount" class="sub"></span>
+      <button class="btn" id="btnExRefresh">刷新交换所</button>
+    </div>
+    <div class="sub">自动模式按交换所自身的原始窗口开启和关闭。手动设置独立生效；本地插件在下一次同步后更新入口与商品时间，切换设置后可重新进入交换页面。</div>
+  </div>
+  <div style="overflow-x:auto;margin:0 20px">
+  <table style="margin:0;width:100%;min-width:1160px">
+    <thead><tr><th>状态</th><th>ID / 标签</th><th>交换所</th><th>类型</th><th>兑换货币</th><th>商品数</th><th>原始窗口（JST）</th><th>生效窗口（JST）</th><th>排期设置</th></tr></thead>
+    <tbody id="tbEx"></tbody>
+  </table>
+  </div>
+  <p class="sub">开启和关闭仅调整排期；兑换材料、商品库存和游戏内解锁条件仍按各交换所的规则计算。</p>
+</div>
+</main>
+<div id="toast"></div>
+
+<script>
+window.__evtrap = 1;
+window.addEventListener("error", function (e) {
+  try {
+    var m = "JS髞呵ｯｯ: " + (e.message || "?") + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno + ":" + e.colno;
+    var el = document.getElementById("err");
+    if (el) { el.textContent = m; el.style.display = "block"; }
+    document.title = "[ERR] " + m;
+  } catch (x) {}
+});
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+let toolTok=sessionStorage.getItem("satool")||"";
+let DATA=null, serverUnixMs=0, serverLocalMs=0, timerClock=null;
+let CLOCK=null, clockRealUnixMs=0, clockBusy=false, clockPolling=false, currentPage="pools", clockInputDirty=false;
+let sortDir=0; // 0=default(ID asc) 1=closeAt asc -1=closeAt desc
+const winEdit=new Set(); // shop ids with the custom-window editor open
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
+function showErr(m){const e=$("#err");e.textContent=m;e.style.display=m?"block":"none"}
+
+async function api(path,opts){
+  opts=opts||{};opts.headers=opts.headers||{};
+  if(toolTok)opts.headers["X-Tool-Token"]=toolTok;
+  const r=await fetch(path,opts);
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.error||("HTTP "+r.status)))||("HTTP "+r.status));
+  return j;
+}
+
+async function login(){
+  showErr("");
+  const v=$("#tok").value.trim();
+  if(!v){showErr("请输入管理令牌");return}
+  try{
+    const j=await api("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:v})});
+    toolTok=j.token;sessionStorage.setItem("satool",toolTok);
+    $("#userbox").classList.add("in");$("#btnLogin").style.display="none";$("#btnLogout").style.display="";
+    await refresh();
+    await refreshServerClock();
+    if($("#pageExchanges").style.display!=="none")await refreshExchanges();
+  }catch(e){showErr("登录失败："+e.message)}
+}
+async function logout(){
+  try{await api("/api/logout",{method:"POST"})}catch(e){}
+  toolTok="";sessionStorage.removeItem("satool");
+  $("#btnLogin").style.display="";$("#btnLogout").style.display="none";
+  DATA=null;$("#tb").innerHTML="";$("#count").textContent="";showErr("已退出登录");
+  EX=null;$("#tbEx").innerHTML="";$("#exCount").textContent="";
+  CLOCK=null;serverUnixMs=0;clockRealUnixMs=0;renderClock();
+}
+
+function jstText(ms){return new Date(ms+9*3600e3).toISOString().slice(0,19).replace("T"," ")}
+function currentClockMs(){return serverUnixMs?serverUnixMs+(performance.now()-serverLocalMs):0}
+function catalogClock(unix){
+  if(!CLOCK&&Number.isFinite(unix)&&unix>0){serverUnixMs=unix*1000;serverLocalMs=performance.now()}
+  startClock();renderClock();
+}
+function clockOffsetText(seconds){
+  if(!seconds)return "无偏移";
+  const n=Math.abs(seconds),days=Math.floor(n/86400),hours=Math.floor(n%86400/3600),minutes=Math.floor(n%3600/60),secs=n%60;
+  return (seconds>0?"前进 ":"后退 ")+[days?days+" 天":"",hours?hours+" 时":"",minutes?minutes+" 分":"",secs?secs+" 秒":""].filter(Boolean).join(" ");
+}
+function renderClock(){
+  const ms=currentClockMs();
+  if(ms){
+    const text=jstText(ms);
+    $("#clock").textContent="JST "+text;
+    ["nowJst","pNowJst","exNow","clockGameNow"].forEach(id=>$("#"+id).textContent=text);
+    ["nowLocal","pNowLocal"].forEach(id=>$("#"+id).textContent="本地时区："+new Date(ms).toLocaleString());
+    $("#evNow").textContent=text+" JST";
+  }else{
+    $("#clock").textContent="JST --:--:--";
+    ["nowJst","pNowJst","exNow","clockGameNow","evNow"].forEach(id=>$("#"+id).textContent="—");
+    ["nowLocal","pNowLocal"].forEach(id=>$("#"+id).textContent="");
+  }
+  $("#clockRealNow").textContent=CLOCK?jstText(clockRealUnixMs+(performance.now()-serverLocalMs)):"—";
+  $("#clockOffset").textContent=CLOCK?clockOffsetText(CLOCK.offsetSeconds):"—";
+  $("#clockMode").textContent=CLOCK?(CLOCK.offsetSeconds?"已调整 · 正常走时":"系统实时"):"等待连接";
+  $("#clockMode").className="tag "+(CLOCK?"on":"off");
+  $("#clockSaved").textContent=CLOCK?(CLOCK.persistent?"设置自动保存，重启服务后保留":"当前为临时时钟，重启后恢复实时"):"登录后读取设置";
+  document.querySelectorAll(".clock-edit").forEach(button=>button.disabled=!CLOCK||clockBusy);
+}
+function startClock(){
+  if(!timerClock)timerClock=setInterval(renderClock,1000);
+}
+function acceptServerClock(next){
+  if(!next||next.ok!==true||next.schemaVersion!==1||!Number.isSafeInteger(next.nowUnixMs)||!Number.isSafeInteger(next.realUnixMs)||!Number.isSafeInteger(next.nowUnix)||!Number.isSafeInteger(next.realUnix)||!Number.isSafeInteger(next.offsetSeconds)||!Number.isSafeInteger(next.revision)||next.revision<0||next.nowUnix<946652400||next.nowUnix>4102412399||next.realUnixMs<=0||Math.floor(next.nowUnixMs/1000)!==next.nowUnix||Math.floor(next.realUnixMs/1000)!==next.realUnix||next.nowUnixMs-next.realUnixMs!==next.offsetSeconds*1000)throw new Error("服务器时间接口不匹配");
+  if(CLOCK&&next.revision<CLOCK.revision)return;
+  CLOCK=next;serverUnixMs=next.nowUnixMs;clockRealUnixMs=next.realUnixMs;serverLocalMs=performance.now();
+  startClock();renderClock();
+  if(!clockInputDirty&&document.activeElement!==$("#clockInput"))$("#clockInput").value=jstText(currentClockMs()).replace(" ","T");
+  $("#clockSyncState").textContent="后台已同步；客户端约 3 秒内接入此游戏时间。";
+}
+async function refreshServerClock(){
+  if(!toolTok||clockPolling)return;
+  clockPolling=true;
+  try{
+    const previous=CLOCK&&CLOCK.revision;
+    const next=await api("/api/server-clock",{cache:"no-store"});
+    acceptServerClock(next);
+    if(previous!==null&&previous!==undefined&&previous!==CLOCK.revision&&!clockBusy){
+      const editing=winEdit.size||packWinEdit.size||cntEdit.size||exchangeEdits.size||evOvEdit.size||document.activeElement?.closest("tbody");
+      if(!editing){if(currentPage==="pools")refresh();if(currentPage==="packs")refreshPacks();if(currentPage==="events")refreshEvents();if(currentPage==="exchanges")refreshExchanges()}
+    }
+  }catch(e){
+    $("#clockSyncState").textContent="同步暂时失败："+e.message+"；已读取的时钟仍继续走时。";
+  }finally{clockPolling=false}
+}
+async function changeServerClock(body){
+  if(!CLOCK||clockBusy)return;
+  showErr("");clockBusy=true;renderClock();
+  try{
+    const next=await api("/api/server-clock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,expectedRevision:CLOCK.revision})});
+    clockInputDirty=false;acceptServerClock(next);toast("服务器时间已应用，客户端自动同步");
+  }catch(e){showErr("调整失败："+e.message);await refreshServerClock()}
+  finally{clockBusy=false;renderClock()}
+}
+$("#clockInput").addEventListener("input",()=>{clockInputDirty=true});
+$("#btnClockApply").addEventListener("click",()=>{
+  const input=$("#clockInput");if(!input.value||!input.reportValidity())return;
+  const date=input.value.replace("T"," ");
+  changeServerClock({mode:"set",atJst:date.length===16?date+":00":date});
+});
+$("#btnClockCurrent").addEventListener("click",()=>{clockInputDirty=true;$("#clockInput").value=jstText(currentClockMs()).replace(" ","T")});
+$("#btnClockReset").addEventListener("click",()=>changeServerClock({mode:"realtime"}));
+document.querySelectorAll("[data-clock-shift]").forEach(button=>button.addEventListener("click",()=>changeServerClock({mode:"shift",seconds:Number(button.dataset.clockShift)})));
+$("#btnClockRefresh").addEventListener("click",refreshServerClock);
+setInterval(()=>{if(toolTok)refreshServerClock()},3000);
+
+async function refresh(){
+  showErr("");
+  try{
+    const j=await api("/api/pools");
+    DATA=j;
+    catalogClock(j.nowUnix);
+    const eff=new Set(j.effective);
+    $("#modeTag").className="tag "+(j.auto?"on":"off");
+    $("#modeTag").textContent=j.auto?"自动（官方时间窗）":"静态列表";
+    $("#modeHint").textContent=j.auto?(j.masterLoaded?"master 驱动，覆盖仍优先":"master 未加载，回落静态列表"):"配置里的 lotteryShop 固定列表";
+    $("#nowJst").textContent=j.nowJst;
+    $("#nowLocal").textContent="本地："+new Date(j.nowUnix*1000).toLocaleString();
+    $("#effCnt").textContent=j.effective.length;
+    $("#shopCnt").textContent=j.shops.length;
+    $("#masterTag").textContent="master "+(j.masterLoaded?"已加载":"未加载")+"；静态列表 "+(j.staticLotteryShop||[]).length+" 个";
+    const ovs=j.shops.filter(s=>s.override&&s.override!=="auto");
+    $("#ovrCnt").textContent=String(ovs.length);
+    $("#ovrFile").textContent=j.overridesFile||"（未配置）";
+    renderTable();
+    renderClock();
+    toast("已刷新（服务器时间 "+j.nowJst+" JST）");
+  }catch(e){
+    if(String(e.message).includes("not logged in")){toolTok="";sessionStorage.removeItem("satool");$("#btnLogin").style.display="";$("#btnLogout").style.display="none"}
+    showErr("读取失败："+e.message);
+  }
+}
+
+function closeKey(s){
+  // "2026-11-06 01:59:59" compares chronologically as a plain string; empty = no close bound
+  return s.closeAt?s.closeAt.split("/").join("-"):null;
+}
+function sortRows(rows){
+  if(sortDir===0)return rows;
+  const arr=rows.slice();
+  arr.sort((a,b)=>{
+    const ka=closeKey(a),kb=closeKey(b);
+    if(ka===null&&kb===null)return a.id-b.id;
+    if(ka===null)return sortDir===1?1:-1;
+    if(kb===null)return sortDir===1?-1:1;
+    if(ka<kb)return -sortDir;
+    if(ka>kb)return sortDir;
+    return a.id-b.id;
+  });
+  return arr;
+}
+function updateSortInd(){
+  $("#sortInd").textContent=sortDir===1?"▲":sortDir===-1?"▼":"⇅";
+}
+
+function renderTable(){
+  if(!DATA)return;
+  const eff=new Set(DATA.effective);
+  const q=$("#q").value.trim().toLowerCase();
+  const fst=$("#fsel").value;
+  const feff=$("#feff").checked, fov=$("#fov").checked;
+  let rows=DATA.shops.filter(s=>{
+    if(fst!=="all"&&s.status!==fst)return false;
+    if(feff&&!eff.has(s.id))return false;
+    if(fov&&(!s.override||s.override==="auto"))return false;
+    if(q){
+      const hay=[s.id,s.name,s.label,s.releaseLabel,s.openAt,s.closeAt,s.status].join(" ").toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  rows=sortRows(rows);
+  const fmt=t=>t?t.replace("/","-"):'';
+  $("#count").textContent=rows.length+" / "+DATA.shops.length;
+  $("#tb").innerHTML=rows.map(s=>{
+    const on=eff.has(s.id);
+    const ovr=winEdit.has(s.id)?"window":(s.override&&s.override!=="auto"?s.override:"auto");
+    const badges=(s.override==="open"?"<span class=\"ovb\">强制开放</span>":s.override==="closed"?"<span class=\"ovb c\">强制关闭</span>":"")+(s.customWindow?"<span class=\"ovb w\">自定义窗口</span>":"");
+    let h="<tr>"
+      +"<td><span class=\"dot "+(on?"s":"u")+"\" title=\""+(on?"下发中":"未下发")+"\"></span></td>"
+      +"<td class=\"num mono\">"+esc(s.id)+"</td>"
+      +"<td>"+(esc(s.name)||"<span class='sub'>—</span>")+"</td>"
+      +"<td class=\"num mono\">"+esc(s.label)+"</td>"
+      +"<td class=\"mono sub\">"+esc(s.releaseLabel||"—")+"</td>"
+      +"<td class=\"num sub\">"+esc(fmt(s.openAt))+"</td>"
+      +"<td class=\"num sub\">"+esc(fmt(s.closeAt))+"</td>"
+      +"<td class=\"st-"+esc(s.status)+"\">"+esc(s.status)+badges+"</td>"
+      +"<td><select class=\"ovr "+(on?"eff-open":"")+"\" data-id=\""+s.id+"\">"
+        +"<option value=\"auto\""+(ovr==="auto"?" selected":"")+">自动</option>"
+        +"<option value=\"open\""+(ovr==="open"?" selected":"")+">强制开放</option>"
+        +"<option value=\"closed\""+(ovr==="closed"?" selected":"")+">强制关闭</option>"
+        +"<option value=\"window\""+(ovr==="window"?" selected":"")+">自定义窗口…</option>"
+      +"</select></td></tr>";
+    if(winEdit.has(s.id))h+=winEditorRow(s);
+    return h;
+  }).join("");
+}
+
+function winEditorRow(s){
+  const nv=t=>String(t||"").split("/").join("-");
+  const curO=nv(s.openAt),curC=nv(s.closeAt);
+  const offO=nv(s.customWindow?s.masterOpenAt:s.openAt),offC=nv(s.customWindow?s.masterCloseAt:s.closeAt);
+  const off=(offO||offC)?(offO||"不限")+" ~ "+(offC||"不限"):"永久（官方无时间窗）";
+  return "<tr class=\"winRow\"><td colspan=\"9\">"
+    +"<span class=\"lab\">开窗（JST）</span> <input class=\"winO\" data-id=\""+s.id+"\" value=\""+esc(curO)+"\" placeholder=\"2026-11-06 02:00:00，留空=不限\">"
+    +" <span class=\"lab\">闭窗（JST）</span> <input class=\"winC\" data-id=\""+s.id+"\" value=\""+esc(curC)+"\" placeholder=\"2026-11-20 01:59:59，留空=不限\">"
+    +" <button class=\"btn pri winSave\" data-id=\""+s.id+"\">保存窗口</button>"
+    +" <button class=\"btn winCancel\" data-id=\""+s.id+"\">取消</button>"
+    +"<div class=\"lab\" style=\"margin-top:6px\">官方时间窗："+esc(off)+"。时间=JST 墙钟（含端点），两侧至少填一个，留空侧视为不限；保存即覆盖该池的官方窗口，改选「自动」回退。</div>"
+    +"</td></tr>";
+}
+
+$("#thClose").addEventListener("click",()=>{
+  sortDir=sortDir===0?1:sortDir===1?-1:0;
+  updateSortInd();
+  renderTable();
+});
+
+$("#tb").addEventListener("change",async ev=>{
+  const sel=ev.target.closest("select.ovr");if(!sel)return;
+  const id=Number(sel.dataset.id),mode=sel.value;
+  if(mode==="window"){winEdit.add(id);renderTable();return}
+  winEdit.delete(id);
+  const shop=(DATA&&DATA.shops.find(x=>x.id===id))||{};
+  const prev=shop.override&&shop.override!=="auto"?shop.override:"auto";
+  try{
+    await api("/api/pool-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shopId:id,mode})});
+    toast("池 "+id+" → "+({auto:"自动（回退官方窗口）",open:"强制开放",closed:"强制关闭"}[mode]));
+    await refresh();
+  }catch(e){sel.value=prev;showErr("覆盖失败："+e.message)}
+});
+
+function normWinTime(v){
+  v=String(v||"").trim().replace(/\//g,"-").replace(/T/," ");
+  if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(v))v+=":00";
+  return v;
+}
+async function saveWindow(id,row){
+  const re=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+  const o=normWinTime(row.querySelector(".winO").value);
+  const c=normWinTime(row.querySelector(".winC").value);
+  if((o&&!re.test(o))||(c&&!re.test(c))){showErr("时间格式应为 2026-11-06 02:00:00（JST，年-月-日 时:分:秒）");return}
+  if(!o&&!c){showErr("开窗、闭窗至少填一个；想撤销覆盖请在覆盖下拉里选「自动」");return}
+  try{
+    await api("/api/pool-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shopId:id,mode:"window",openAt:o,closeAt:c})});
+    winEdit.delete(id);
+    toast("池 "+id+" 自定义窗口已保存");
+    await refresh();
+  }catch(e){showErr("窗口保存失败："+e.message)}
+}
+$("#tb").addEventListener("click",ev=>{
+  const sv=ev.target.closest(".winSave");
+  if(sv){saveWindow(Number(sv.dataset.id),sv.closest("tr"));return}
+  const cx=ev.target.closest(".winCancel");
+  if(cx){winEdit.delete(Number(cx.dataset.id));renderTable()}
+});
+
+$("#btnLogin").addEventListener("click",login);
+$("#tok").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("#btnLogout").addEventListener("click",logout);
+$("#btnRefresh").addEventListener("click",refresh);
+["q","fsel"].forEach(id=>{const el=$("#"+id);el.addEventListener("input",renderTable);el.addEventListener("change",renderTable)});
+["feff","fov"].forEach(id=>$("#"+id).addEventListener("change",renderTable));
+
+// ---- 礼包管理 ----
+let PACK=null, packWinEdit=new Set(), cntEdit=new Set();
+let packSortDir=0; // 0=default(productId asc) 1=closeAt asc -1=closeAt desc
+
+function packCloseKey(p){return p.closeAt?p.closeAt.split("/").join("-"):null}
+function sortPackRows(rows){
+  if(packSortDir===0)return rows;
+  const arr=rows.slice();
+  arr.sort((a,b)=>{
+    const ka=packCloseKey(a),kb=packCloseKey(b);
+    if(ka===null&&kb===null)return a.productId.localeCompare(b.productId);
+    if(ka===null)return packSortDir===1?1:-1;
+    if(kb===null)return packSortDir===1?-1:1;
+    if(ka<kb)return -packSortDir;
+    if(ka>kb)return packSortDir;
+    return a.productId.localeCompare(b.productId);
+  });
+  return arr;
+}
+
+function showPage(page){
+  currentPage=page;
+  $("#tabPools").classList.toggle("on",page==="pools");
+  $("#tabEvents").classList.toggle("on",page==="events");
+  $("#tabPacks").classList.toggle("on",page==="packs");
+  $("#tabGifts").classList.toggle("on",page==="gifts");
+  $("#tabExchanges").classList.toggle("on",page==="exchanges");
+  $("#tabClock").classList.toggle("on",page==="clock");
+  $("#pagePools").style.display=page==="pools"?"":"none";
+  $("#pagePacks").style.display=page==="packs"?"":"none";
+  $("#pageGifts").style.display=page==="gifts"?"":"none";
+  $("#pageEvents").style.display=page==="events"?"":"none";
+  $("#pageExchanges").style.display=page==="exchanges"?"":"none";
+  $("#pageClock").style.display=page==="clock"?"":"none";
+  if(toolTok){ if(page==="pools")refresh(); if(page==="packs")refreshPacks(); if(page==="gifts"){refreshGifts();loadCatalog();} if(page==="events")refreshEvents(); }
+  if(toolTok&&page==="exchanges")refreshExchanges();
+  if(toolTok&&page==="clock")refreshServerClock();
+}
+$("#tabPools").addEventListener("click",()=>showPage("pools"));
+$("#tabPacks").addEventListener("click",()=>showPage("packs"));
+$("#tabGifts").addEventListener("click",()=>showPage("gifts"));
+$("#tabEvents").addEventListener("click",()=>showPage("events"));
+$("#tabExchanges").addEventListener("click",()=>showPage("exchanges"));
+$("#tabClock").addEventListener("click",()=>showPage("clock"));
+
+let EX=null;
+const exchangeEdits=new Map();
+function exInputTime(unix){return unix?new Date((unix+9*3600)*1000).toISOString().slice(0,19).replace("T"," "):""}
+function exWindow(w){
+  if(!w||!w.found)return "未找到排期";
+  if(!w.openUnix&&!w.closeUnix)return "长期开放";
+  return (exInputTime(w.openUnix)||"不限")+" ～ "+(exInputTime(w.closeUnix)||"不限");
+}
+async function refreshExchanges(){
+  showErr("");
+  try{
+    const next=await api("/api/exchanges");
+    if(!next||next.schemaVersion!==1||!Array.isArray(next.shops))throw new Error("交换所接口版本不匹配");
+    EX=next;
+    $("#exOpen").textContent=EX.open;$("#exTotal").textContent=EX.shops.length;$("#exManual").textContent=EX.overridden;
+    $("#exNow").textContent=exInputTime(EX.nowUnix);
+    catalogClock(EX.nowUnix);
+    renderExchanges();
+  }catch(e){showErr("交换所排期读取失败："+e.message)}
+}
+function renderExchanges(){
+  if(!EX)return;
+  const q=$("#exQ").value.trim().toLowerCase(), kind=$("#exKind").value, state=$("#exState").value, ovFilter=$("#exOv").value;
+  const rows=EX.shops.filter(s=>{
+    if(kind&&s.kind!==kind)return false;
+    if(state==="open"&&!s.effectiveOpen)return false;
+    if(state==="upcoming"&&s.status!=="upcoming")return false;
+    if(state==="closed"&&(s.effectiveOpen||s.status==="upcoming"))return false;
+    if(ovFilter==="manual"&&!s.override)return false;
+    if(ovFilter==="auto"&&s.override)return false;
+    return !q||[s.id,s.label,s.limitedLabel,s.related,s.name,s.currencyLabel,s.currencyName].join(" ").toLowerCase().includes(q);
+  }).sort((a,b)=>Number(b.effectiveOpen)-Number(a.effectiveOpen)||a.id-b.id);
+  $("#exCount").textContent="显示 "+rows.length+" / "+EX.shops.length;
+  const states={open:"开放中",always:"长期开放",upcoming:"未开始",ended:"已结束",closed:"已关闭",missing:"排期缺失"};
+  const kinds={limited:"活动限定",lottery:"卡池积分",regular:"常驻 / 其他"};
+  $("#tbEx").innerHTML=rows.map(s=>{
+    const ov=s.override||{}, mode=exchangeEdits.get(s.label)||(ov.mode==="window"&&!ov.closeAt?"long":ov.mode)||"auto";
+    const options=[["auto","自动排期"],["open","手动开启"],["closed","手动关闭"],["window","自定义时间窗…"],["long","长期开放…"]];
+    let h="<tr><td><span class=\"tag "+(s.effectiveOpen?"on":"off")+"\">"+esc(states[s.status]||s.status)+"</span>"+(s.override?"<div class=\"sub\">手动调整</div>":"")+"</td>"+
+      "<td class=\"mono\">"+esc(s.id)+"<div class=\"sub\">"+esc(s.label)+"</div></td><td>"+esc(s.name||s.label)+"</td><td>"+esc(kinds[s.kind]||s.kind)+"</td>"+
+      "<td>"+esc(s.kind==="lottery"&&(!s.currencyName||s.currencyName===s.currencyLabel)?"卡池积分":s.currencyName||"—")+"</td><td class=\"num\">"+esc(s.itemCount)+"</td><td class=\"mono sub\">"+esc(exWindow(s.officialWindow))+"</td>"+
+      "<td class=\"mono sub\">"+esc(ov.mode==="closed"?"手动关闭":exWindow(s.window))+"</td><td><select class=\"exMode\" data-label=\""+esc(s.label)+"\">"+
+      options.map(([v,n])=>"<option value=\""+v+"\""+(mode===v?" selected":"")+">"+n+"</option>").join("")+"</select></td></tr>";
+    if(exchangeEdits.has(s.label)){
+      const open=ov.openAt||exInputTime((s.window||{}).openUnix)||exInputTime(EX.nowUnix);
+      const close=ov.closeAt||exInputTime((s.window||{}).closeUnix)||exInputTime(EX.nowUnix+30*86400);
+      h+="<tr class=\"winRow\"><td colspan=\"9\"><span class=\"lab\">开窗（JST）</span> <input class=\"exWinOpen\" value=\""+esc(open)+"\" placeholder=\"YYYY-MM-DD HH:MM:SS\">"+
+        (mode==="long"?" <span class=\"lab\">无结束时间</span>":" <span class=\"lab\">闭窗（JST）</span> <input class=\"exWinClose\" value=\""+esc(close)+"\" placeholder=\"留空表示不限\">")+
+        " <button class=\"btn pri exSave\" data-label=\""+esc(s.label)+"\">保存排期</button> <button class=\"btn exCancel\" data-label=\""+esc(s.label)+"\">取消</button>"+
+        "<div class=\"lab\" style=\"margin-top:6px\">时间包含端点；至少填写一侧。选择自动排期可撤销这项调整。</div></td></tr>";
+    }
+    return h;
+  }).join("")||"<tr><td colspan=\"9\" class=\"sub\">没有匹配的交换所</td></tr>";
+}
+async function saveExchangeOverride(body){
+  await api("/api/exchange-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  exchangeEdits.delete(body.label);toast("交换所排期已保存");await refreshExchanges();
+}
+$("#tbEx").addEventListener("change",async ev=>{
+  const select=ev.target.closest(".exMode");if(!select)return;
+  const label=select.dataset.label, mode=select.value;
+  if(mode==="window"||mode==="long"){exchangeEdits.set(label,mode);renderExchanges();return}
+  select.disabled=true;
+  try{await saveExchangeOverride({label,mode})}catch(e){renderExchanges();showErr("排期保存失败："+e.message)}
+});
+$("#tbEx").addEventListener("click",async ev=>{
+  const cancel=ev.target.closest(".exCancel");
+  if(cancel){exchangeEdits.delete(cancel.dataset.label);renderExchanges();return}
+  const save=ev.target.closest(".exSave");if(!save)return;
+  const label=save.dataset.label, row=save.closest("tr"), mode=exchangeEdits.get(label);
+  const normalize=s=>s.trim().replaceAll("/","-").replace("T"," ");
+  const openAt=normalize(row.querySelector(".exWinOpen").value), end=row.querySelector(".exWinClose");
+  const closeAt=mode==="long"?"":normalize(end?end.value:"");
+  const pattern=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+  if((openAt&&!pattern.test(openAt))||(closeAt&&!pattern.test(closeAt))){showErr("时间请填写 YYYY-MM-DD HH:MM:SS（JST）");return}
+  if(!openAt&&!closeAt){showErr("至少填写一侧时间；撤销调整请选择自动排期");return}
+  if(mode==="long"&&!openAt){showErr("长期开放需要开始时间");return}
+  if(openAt&&closeAt&&Date.parse(openAt.replace(" ","T")+"+09:00")>Date.parse(closeAt.replace(" ","T")+"+09:00")){showErr("结束时间不能早于开始时间");return}
+  save.disabled=true;
+  try{await saveExchangeOverride({label,mode:"window",openAt,closeAt})}catch(e){save.disabled=false;showErr("排期保存失败："+e.message)}
+});
+$("#btnExRefresh").addEventListener("click",refreshExchanges);
+$("#exQ").addEventListener("input",renderExchanges);
+["exKind","exState","exOv"].forEach(id=>$("#"+id).addEventListener("change",renderExchanges));
+let EV=null;
+function evJst(unix){ if(!unix)return "—"; const d=new Date((unix+9*3600)*1000); return d.toISOString().slice(0,16).replace("T"," ")+" JST"; }
+function evState(e){
+  const base=( ()=>{
+    if(!e.window||!e.window.found)return {k:"nogate",t:"无时间窗"};
+    if(e.open)return {k:"open",t:"开放中"};
+    const n=EV.now;
+    if(e.window.openUnix&&n<e.window.openUnix)return {k:"upcoming",t:"未开始"};
+    return {k:"closed",t:"已结束"};
+  })();
+  if(e.override&&e.override.mode&&e.override.mode!=="auto"){
+    const nm=e.override.mode==="window"?((e.override.closeAt)?"自定义窗":"长期"):({open:"强开",closed:"强关"}[e.override.mode]||e.override.mode);
+    const eff=e.effectiveOpen!==undefined?e.effectiveOpen:e.open;
+    return {k:eff?"open":"closed",t:base.t+" ⚡"+nm+(eff?"(开)":"(关)"),ov:true};
+  }
+  return base;
+}
+async function refreshEvents(){
+  showErr("");
+  try{
+    EV=await api("/api/events");
+    $("#evOpen").textContent=EV.open;
+    $("#evTotal").textContent=EV.events.length;
+    $("#evNow").textContent=new Date(EV.now*1000).toLocaleString();
+    renderEvents();
+    catalogClock(EV.now);
+  }catch(e){showErr("活动排期读取失败："+e.message)}
+}
+function renderEvents(){
+  if(!EV)return;
+  const q=$("#evQ").value.trim().toLowerCase();
+  const kind=$("#evKind").value, state=$("#evState").value;
+  const kindName={side:"剧情活动",score:"ScoreAttack",pickup:"PickUp",conquest:"Conquest",exchange:"交易所",wave:"遭遇战",dimension:"恒星扫荡战线",hardmodeex:"异时层EX"};
+  const rows=EV.events.filter(e=>{
+    if(kind&&e.kind!==kind)return false;
+    const st=evState(e);
+    if(state&&st.k!==state)return false;
+    if(q){
+      const hay=[e.id,e.label,e.name,e.releaseLabel].join(" ").toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  $("#tbEv").innerHTML=rows.map(e=>{
+    const st=evState(e);
+    let remain="—";
+    const effClose=(e.override&&e.override.mode==="window")?(e.override.closeAt?evOvUnix(e.override.closeAt):0):((e.window||{}).closeUnix||0);
+    if(st.k==="open"&&effClose){
+      const s=effClose-EV.now;
+      remain=s>86400?Math.floor(s/86400)+" 天 "+Math.floor(s%86400/3600)+" 时":Math.floor(s/3600)+" 时 "+Math.floor(s%3600/60)+" 分";
+    }else if(st.k==="upcoming"&&e.window.openUnix){
+      const s=e.window.openUnix-EV.now;
+      remain=s>86400?Math.floor(s/86400)+" 天后":Math.floor(s/3600)+" 时后";
+    }
+    const tag={open:"on",upcoming:"",closed:"off",nogate:""}[st.k];
+    return "<tr><td>"+(kindName[e.kind]||e.kind)+"</td><td class=\"mono\">"+e.id+"</td><td>"+esc(e.name||((e.kind==="exchange"||e.kind==="score")&&e.related?("🔗"+e.related):"—"))+"</td><td class=\"mono\">"+esc(e.releaseLabel)+"</td><td class=\"mono\">"+evJst(e.window.openUnix)+"</td><td class=\"mono\">"+evJst(e.window.closeUnix)+"</td><td><span class=\"tag "+tag+"\">"+st.t+"</span></td><td>"+remain+"</td><td class=\"sub\">"+esc(e.challenge||((e.kind==="exchange"||e.kind==="score")&&e.related?("所属活动 "+e.related):"—"))+"</td><td>"+evOvCell(e)+"</td></tr>";
+  }).join("")||"<tr><td colspan=\"10\" class=\"sub\">无匹配</td></tr>";
+}
+$("#btnEvRefresh").addEventListener("click",refreshEvents);
+["evQ"].forEach(id=>$("#"+id).addEventListener("input",renderEvents));
+["evKind","evState"].forEach(id=>$("#"+id).addEventListener("change",renderEvents));
+const evOvEdit=new Set();
+function evOvUnix(jst){ const t=Date.parse(jst.replace(" ","T")+"+09:00"); return isNaN(t)?0:Math.floor(t/1000); }
+function evOvCell(e){
+  const ov=e.override&&e.override.mode?e.override.mode:"auto";
+  const ca=(e.override&&e.override.closeAt)||"";
+  const editing=evOvEdit.has(e.label);
+  let h="<div style=\"display:flex;gap:4px;align-items:center;flex-wrap:wrap\">"+
+    "<select class=\"evOvMode\" data-label=\""+e.label+"\">"+
+    "<option value=\"auto\""+(ov==="auto"?" selected":"")+">自动</option>"+
+    "<option value=\"open\""+(ov==="open"?" selected":"")+">强开</option>"+
+    "<option value=\"closed\""+(ov==="closed"?" selected":"")+">强关</option>"+
+    "<option value=\"window\""+(ov==="window"&&ca?" selected":"")+">自定义窗</option>"+
+    "<option value=\"long\""+(ov==="window"&&!ca?" selected":"")+">长期开放</option></select>";
+  if(ov==="window"){
+    const oa=(e.override&&e.override.openAt)||"";
+    h+="<input class=\"evOvOpen\" data-label=\""+e.label+"\" value=\""+esc(oa)+"\" placeholder=\"开 YYYY-MM-DD HH:MM:SS JST\" style=\"width:150px\">"+
+       (ca?"<input class=\"evOvClose\" data-label=\""+e.label+"\" value=\""+esc(ca)+"\" placeholder=\"闭 YYYY-MM-DD HH:MM:SS JST\" style=\"width:150px\">":"");
+  }
+  h+="<button class=\"btn evOvApply\" data-label=\""+e.label+"\">应用</button></div>";
+  return h;
+}
+function cssEsc(s){return String(s).replace(/[^a-zA-Z0-9_-]/g,"_")}
+$("#tbEv").addEventListener("change",ev=>{
+  const sel=ev.target.closest(".evOvMode");if(!sel)return;
+  const label=sel.dataset.label, m=sel.value;
+  const cell=sel.parentElement;
+  const inps=cell.querySelectorAll(".evOvOpen,.evOvClose");
+  if(m==="window"||m==="long"){
+    if(inps.length===0){
+      const src=(EV.events.find(x=>x.label===label)||{}).override||{};
+      const jst=(d)=>{const p=n=>String(n).padStart(2,"0");return d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate())+" "+p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds());};
+      const nowD=new Date(Date.now()+9*3600*1000), endD=new Date(Date.now()+9*3600*1000+30*86400*1000);
+      const oa=src.openAt||jst(nowD), ca=src.closeAt||jst(endD);
+      sel.insertAdjacentHTML("afterend","<input class=\"evOvOpen\" data-label=\""+label+"\" value=\""+esc(oa)+"\" placeholder=\"开 YYYY-MM-DD HH:MM:SS JST\" style=\"width:150px\">"+
+        "<input class=\"evOvClose\" data-label=\""+label+"\" value=\""+esc(ca)+"\" placeholder=\"闭 YYYY-MM-DD HH:MM:SS JST\" style=\"width:150px\">");
+    }
+  } else {
+    inps.forEach(i=>i.remove());
+  }
+});
+$("#tbEv").addEventListener("click",async ev=>{
+  const b=ev.target.closest(".evOvApply");if(!b)return;
+  const label=b.dataset.label;
+  const sel=document.querySelector(".evOvMode[data-label=\""+CSS.escape(label)+"\"]");
+  const mode=sel?sel.value:"auto";
+  const body={label,mode};
+  if(mode==="window"||mode==="long"){
+    const oa=document.querySelector(".evOvOpen[data-label=\""+CSS.escape(label)+"\"]");
+    const ca=document.querySelector(".evOvClose[data-label=\""+CSS.escape(label)+"\"]");
+    body.mode="window";
+    body.openAt=oa?oa.value.trim():"";body.closeAt=(mode==="long")?"":(ca?ca.value.trim():"");
+    if(!body.openAt&&!body.closeAt){toast("自定义窗口至少填一侧时间（JST）");return}
+    if(mode==="long"&&!body.openAt){toast("长期开放需要开始时间（JST），可填现在或未来");return}
+  }
+  try{
+    await api("/api/event-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    toast("排期覆盖已保存："+label+" → "+mode);
+    evOvEdit.delete(label);
+    await refreshEvents();
+  }catch(e){toast("覆盖保存失败："+e.message)}
+});
+
+let GIFT=null,ICAT=null;
+async function loadCatalog(){
+  if(ICAT)return;
+  try{
+    const j=await api("/api/admin/gift/catalog");
+    ICAT=j.items||[];
+    buildPickCats();
+    renderPick();
+  }catch(e){showErr("道具目录加载失败："+e.message)}
+}
+function itemName(id){const x=(ICAT||[]).find(i=>i.id===id);return x?x.name:""}
+function buildPickCats(){
+  const counts=new Map();
+  (ICAT||[]).forEach(x=>{const c=counts.get(x.category)||{n:0,sample:null};c.n++;if(!c.sample&&x.name)c.sample=x.name;counts.set(x.category,c)});
+  const cats=[...counts.entries()].sort((a,b)=>b[1].n-a[1].n);
+  const sel=$("#gPickCat");if(!sel)return;
+  sel.innerHTML="<option value=\"\">全部类别（"+(ICAT||[]).length+"）</option>"+cats.map(([c,s])=>"<option value=\""+c+"\">类别 "+c+"（"+s.n+" 条）"+(s.sample?"　如:"+esc(s.sample):"")+"</option>").join("");
+}
+function renderPick(){
+  const box=$("#gPick");if(!box)return;
+  const q=$("#gSearch").value.trim().toLowerCase();
+  const catSel=$("#gPickCat");const cat=catSel?catSel.value:"";
+  const list=(ICAT||[]).filter(x=>(!cat||String(x.category)===cat)&&(!q||String(x.id).includes(q)||x.name.toLowerCase().includes(q)));
+  const cnt=$("#gPickCnt");if(cnt)cnt.textContent=list.length?(list.length>200?"命中 "+list.length+"（显示前 200）":"命中 "+list.length):"无匹配";
+  box.innerHTML=list.slice(0,200).map(x=>"<div class=\"pickrow"+($("#gItem").value===String(x.id)?" sel":"")+"\" data-id=\""+x.id+"\"><span class=\"mono\">"+x.id+"</span>"+esc(x.name||x.label||"(无名)")+(x.rarity?"　<span class=\"tag\">★"+x.rarity+"</span>":"")+"<span class=\"sub\" style=\"margin-left:auto\">cat "+x.category+"</span></div>").join("")||"<div class=\"sub\" style=\"padding:6px 10px\">无匹配</div>";
+}
+$("#gSearch").addEventListener("input",renderPick);
+$("#gPickCat").addEventListener("change",renderPick);
+$("#gPick").addEventListener("click",ev=>{
+  const r=ev.target.closest(".pickrow");if(!r)return;
+  const id=Number(r.dataset.id);
+  $("#gItem").value=id;
+  const it=(ICAT||[]).find(x=>x.id===id);
+  $("#gPickName").textContent=it?("已选："+(it.name||it.label||id)+"（类别 "+it.category+"）"):"";
+  renderPick();
+});
+async function refreshGifts(){
+  showErr("");
+  try{
+    const acc=$("#gAccount").value.trim();
+    const j=await api("/api/admin/gift/list"+(acc?("?userId="+Number(acc)):""));
+    GIFT=j;
+    $("#gUid").textContent=j.userId;
+    $("#gPending").textContent=j.pending;
+    $("#gDone").textContent=j.gifts.length-j.pending;
+    $("#tbG").innerHTML=j.gifts.map(g=>{
+      const cat=({1:"道具",12:"期限道具",99:"有償クォーツ"})[g.category]||g.category;
+      const st=g.received?"已领取":"待领取";
+      const iname=itemName(g.itemId);
+      return "<tr><td class=\"mono\">"+g.giftId+"</td><td>"+esc(cat)+"</td><td class=\"mono\">"+g.itemId+(iname?" "+esc(iname):"")+"</td><td class=\"num\">"+g.num+"</td><td>"+st+"</td><td class=\"mono\">"+(g.registeredAt?new Date(g.registeredAt*1000).toLocaleString():"—")+"</td><td class=\"mono\">"+(g.expiredAt?new Date(g.expiredAt*1000).toLocaleString():"—")+"</td><td>"+(g.received?"":("<a href=\"#\" class=\"delGift\" data-gid=\""+g.giftId+"\">删除</a>"))+"</td></tr>";
+    }).join("")||"<tr><td colspan=\"8\" class=\"sub\">空</td></tr>";
+  }catch(e){showErr("礼物箱读取失败："+e.message)}
+}
+$("#btnGRefresh").addEventListener("click",refreshGifts);$("#tbG").addEventListener("click",async ev=>{
+  const a=ev.target.closest("a.delGift");if(!a)return;
+  ev.preventDefault();
+  const gid=Number(a.dataset.gid);
+  if(!gid||!confirm("确认删除礼物 "+gid+"？（未领取的将直接从礼物箱移除，客户端下次同步生效）"))return;
+  try{
+    const acc=$("#gAccount").value.trim();
+    const body={giftId:gid};if(acc&&/^\d+$/.test(acc))body.userId=Number(acc);
+    const r=await api("/api/admin/gift/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    toast("礼物已删除："+r.deleted+" 条（账号 "+r.userId+"）");
+    await refreshGifts();
+  }catch(e){showErr("删除失败："+e.message)}
+});
+$("#btnGrant").addEventListener("click",async()=>{
+  const cat=Number($("#gCat").value),itemId=Number($("#gItem").value||0),num=Number($("#gNum").value||1);
+  if(num<1){showErr("数量应为正整数");return}
+  if(cat!==99&&itemId<1){showErr("道具ID应为正整数（有償クォーツ类选 99 并填 0）");return}
+  const body={category:cat,itemId,num};
+  const acc=$("#gAccount").value.trim();if(acc&&!/^\d+$/.test(acc)){showErr("目标账号应为数字 ID");return}
+  if(acc)body.userId=Number(acc);
+  const life=Number($("#gLife").value||30);if(life>0)body.lifetimeDays=life;
+  try{
+    const r=await api("/api/admin/gift/grant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    toast("礼物箱发放成功："+r.minted+"/"+r.requested+" 件（账号 "+r.userId+"）");
+    await refreshGifts();
+  }catch(e){showErr("发放失败："+e.message)}
+});
+$("#btnGrantGroup").addEventListener("click",async()=>{
+  const g=$("#gGroup").value.trim();if(!g){showErr("请输入奖励组（Reward.xxx）");return}
+  const body={rewardGroup:g};
+  const acc=$("#gAccount").value.trim();if(acc&&!/^\d+$/.test(acc)){showErr("目标账号应为数字 ID");return}
+  if(acc)body.userId=Number(acc);
+  const life=Number($("#gLife").value||30);if(life>0)body.lifetimeDays=life;
+  try{
+    const r=await api("/api/admin/gift/grant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    toast("奖励组发放成功："+r.minted+"/"+r.requested+" 件（账号 "+r.userId+"）");
+    await refreshGifts();
+  }catch(e){showErr("发放失败："+e.message)}
+});
+
+async function refreshPacks(){
+  showErr("");
+  try{
+    const j=await api("/api/packs");
+    PACK=j;
+    $("#pSdTag").className="tag "+(j.startdashActive?"on":"off");
+    $("#pSdTag").textContent=j.startdashActive?"进行中":"已过期/无账号";
+    $("#pSdHint").textContent="建号 "+(j.startdashOpenAt?new Date(j.startdashOpenAt*1000).toLocaleString():"—")+" → +7 天";
+    $("#pNowJst").textContent=j.nowJst;
+    $("#pNowLocal").textContent="本地："+new Date(j.nowUnix*1000).toLocaleString();
+    $("#pEffCnt").textContent=j.active.length;
+    $("#pCnt").textContent=j.packs.length;
+    const ovs=j.packs.filter(p=>p.override&&p.override!=="");
+    $("#pOvrCnt").textContent=String(ovs.length);
+    renderPackTable();
+    toast("礼包已刷新（服务器时间 "+j.nowJst+" JST）");
+  }catch(e){
+    if(String(e.message).includes("not logged in")){toolTok="";sessionStorage.removeItem("satool");$("#btnLogin").style.display="";$("#btnLogout").style.display="none"}
+    showErr("礼包读取失败："+e.message);
+  }
+}
+
+function renderPackTable(){
+  if(!PACK)return;
+  const eff=new Set(PACK.active);
+  const q=$("#qP").value.trim().toLowerCase();
+  const feff=$("#pfeff").checked, fov=$("#pfov").checked, poff=$("#poff").checked;
+  let rows=PACK.packs.filter(p=>{
+    if(feff&&!eff.has(p.productId))return false;
+    if(fov&&(!p.override||p.override===""))return false;
+    if(poff&&p.onShelf)return false;
+    if(q){
+      const hay=[p.productId,p.name,p.releaseLabel,p.windowLabel,p.status].join(" ").toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  rows=sortPackRows(rows);
+  $("#psortInd").textContent=packSortDir===1?"▲":packSortDir===-1?"▼":"⇅";
+  $("#pcount").textContent=rows.length+" / "+PACK.packs.length;
+  $("#tbP").innerHTML=rows.map(p=>{
+    const on=eff.has(p.productId);
+    const ovr=packWinEdit.has(Number(p.productId))?"window":(p.override||"auto");
+    const tabName=p.tab===1?"套组":"礼包";
+    const offBadge=p.onShelf?"":"<span class=\"ovb c\" title=\"不在下发货架；强开或设自定义窗口即可上架\">货架外</span>";
+    const badges=(p.override==="open"?"<span class=\"ovb\">强制开放</span>":p.override==="closed"?"<span class=\"ovb c\">强制关闭</span>":"")+(p.override==="window"?"<span class=\"ovb w\">自定义窗口</span>":"")+(p.startdash?"<span class=\"ovb\">建号窗</span>":"")+offBadge;
+    const win=p.windowLabel||"—";
+    let h="<tr>"
+      +"<td><span class=\"dot "+(on?"s":"u")+"\" title=\""+(on?"下发中":"未下发")+"\"></span></td>"
+      +"<td class=\"num mono\">"+esc(p.productId)+"</td>"
+      +"<td>"+(esc(p.name)||"<span class='sub'>—</span>")+"</td>"
+      +"<td class=\"sub\">"+tabName+"</td>"
+      +"<td class=\"mono sub\">"+esc(p.releaseLabel||"—")+"</td>"
+      +"<td class=\"mono sub\">"+esc(win)+"</td>"
+      +"<td class=\"num sub\">"+esc(p.openAt||"")+"</td>"
+      +"<td class=\"num sub\">"+esc(p.closeAt||"")+"</td>"
+      +"<td class=\"st-"+esc(p.status)+"\">"+esc(p.status)+badges+"</td>"
+      +"<td class=\"num\"><span class=\"cntBtn\" data-id=\""+p.productId+"\" title=\"点击编辑可购买次数\">"+esc(String(p.limitedCount||1))+(p.countOverride?"<span class=\"ovb w\">覆盖</span>":"")+"</span>"
+      +"<div class=\"sub\">已购 "+esc(String(p.purchased||0))+"</div></td>"
+      +"<td><select class=\"povr "+(on?"eff-open":"")+"\" data-id=\""+p.productId+"\">"
+        +"<option value=\"auto\""+(ovr==="auto"?" selected":"")+">自动</option>"
+        +"<option value=\"open\""+(ovr==="open"?" selected":"")+">强制开放</option>"
+        +"<option value=\"closed\""+(ovr==="closed"?" selected":"")+">强制关闭</option>"
+        +"<option value=\"window\""+(ovr==="window"?" selected":"")+">自定义窗口…</option>"
+      +"</select></td></tr>";
+    if(packWinEdit.has(Number(p.productId)))h+=packWinEditorRow(p);
+    if(cntEdit.has(Number(p.productId)))h+=cntEditorRow(p);
+    return h;
+  }).join("");
+}
+
+function packWinEditorRow(p){
+  const o=p.openAt||"", c=p.closeAt||"";
+  return "<tr class=\"winRow\"><td colspan=\"11\">"
+    +"<span class=\"lab\">开窗（JST）</span> <input class=\"pwinO\" data-id=\""+p.productId+"\" value=\""+esc(o)+"\" placeholder=\"2026-11-07 02:00:00，留空=不限\">"
+    +" <span class=\"lab\">闭窗（JST）</span> <input class=\"pwinC\" data-id=\""+p.productId+"\" value=\""+esc(c)+"\" placeholder=\"2026-11-20 01:59:59，留空=不限\">"
+    +" <button class=\"btn pri pwinSave\" data-id=\""+p.productId+"\">保存窗口</button>"
+    +" <button class=\"btn pwinCancel\" data-id=\""+p.productId+"\">取消</button>"
+    +"<div class=\"lab\" style=\"margin-top:6px\">当前生效窗口："+esc((p.openAt||"不限")+" ~ "+(p.closeAt||"不限"))+"（"+esc(p.windowLabel)+"）。保存即覆盖该礼包的生效窗口，改选「自动」回退。</div>"
+    +"</td></tr>";
+}
+
+function cntEditorRow(p){
+  return "<tr class=\"winRow\"><td colspan=\"11\">"
+    +"<span class=\"lab\">可购买次数</span> <input class=\"cntIn\" data-id=\""+p.productId+"\" value=\""+esc(String(p.limitedCount||1))+"\" placeholder=\"正整数（每账号限购次数）\">"
+    +" <button class=\"btn pri cntSave\" data-id=\""+p.productId+"\">保存</button>"
+    +" <button class=\"btn cntReset\" data-id=\""+p.productId+"\">恢复官方默认（1）</button>"
+    +" <button class=\"btn cntCancel\" data-id=\""+p.productId+"\">取消</button>"
+    +"<div class=\"lab\" style=\"margin-top:6px\">保存即写入覆盖文件并立即在下发载荷生效（优先级：覆盖 > 配置 > 官方默认 1）；恢复默认即清除该包的次数覆盖。</div>"
+    +"</td></tr>";
+}
+
+async function saveCount(id,row){
+  const v=String(row.querySelector(".cntIn").value).trim();
+  const n=Number(v);
+  if(!/^\d+$/.test(v)||n<1){showErr("次数应为正整数（恢复官方默认请点「恢复官方默认」）");return}
+  try{
+    await api("/api/pack-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:id,limitedCount:n})});
+    cntEdit.delete(id);
+    toast("礼包 "+id+" 可购买次数 → "+n);
+    await refreshPacks();
+  }catch(e){showErr("次数保存失败："+e.message)}
+}
+
+$("#tbP").addEventListener("change",async ev=>{
+  const sel=ev.target.closest("select.povr");if(!sel)return;
+  const id=Number(sel.dataset.id),mode=sel.value;
+  if(mode==="window"){packWinEdit.add(id);renderPackTable();return}
+  packWinEdit.delete(id);
+  const pack=(PACK&&PACK.packs.find(x=>Number(x.productId)===id))||{};
+  const prev=pack.override||"auto";
+  try{
+    await api("/api/pack-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:id,mode})});
+    toast("礼包 "+id+" → "+({auto:"自动（回退官方窗口）",open:"强制开放",closed:"强制关闭"}[mode]));
+    await refreshPacks();
+  }catch(e){sel.value=prev;showErr("覆盖失败："+e.message)}
+});
+
+$("#tbP").addEventListener("click",async ev=>{
+  const cb=ev.target.closest(".cntBtn");
+  if(cb){cntEdit.add(Number(cb.dataset.id));renderPackTable();return}
+  const cc=ev.target.closest(".cntCancel");
+  if(cc){cntEdit.delete(Number(cc.dataset.id));renderPackTable()}
+  const cr=ev.target.closest(".cntReset");
+  if(cr){
+    const id=Number(cr.dataset.id);
+    try{
+      await api("/api/pack-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:id,limitedCount:0})});
+      cntEdit.delete(id);
+      toast("礼包 "+id+" 次数已恢复官方默认（1）");
+      await refreshPacks();
+    }catch(e){showErr("恢复默认失败："+e.message)}
+    return;
+  }
+  const cs=ev.target.closest(".cntSave");
+  if(cs){await saveCount(Number(cs.dataset.id),cs.closest("tr"));return}
+  const sv=ev.target.closest(".pwinSave");
+  if(sv){
+    const id=Number(sv.dataset.id),row=sv.closest("tr");
+    const o=normWinTime(row.querySelector(".pwinO").value);
+    const c=normWinTime(row.querySelector(".pwinC").value);
+    const re=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+    if((o&&!re.test(o))||(c&&!re.test(c))){showErr("时间格式应为 2026-11-07 02:00:00（JST，年-月-日 时:分:秒）");return}
+    if(!o&&!c){showErr("开窗、闭窗至少填一个；想撤销覆盖请在覆盖下拉里选「自动」");return}
+    try{
+      await api("/api/pack-override",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:id,mode:"window",openAt:o,closeAt:c})});
+      packWinEdit.delete(id);
+      toast("礼包 "+id+" 自定义窗口已保存");
+      await refreshPacks();
+    }catch(e){showErr("窗口保存失败："+e.message)}
+    return;
+  }
+  const cx=ev.target.closest(".pwinCancel");
+  if(cx){packWinEdit.delete(Number(cx.dataset.id));renderPackTable()}
+});
+
+$("#btnPRefresh").addEventListener("click",refreshPacks);
+["qP"].forEach(id=>{const el=$("#"+id);el.addEventListener("input",renderPackTable)});
+["pfeff","pfov","poff"].forEach(id=>$("#"+id).addEventListener("change",renderPackTable));
+$("#thPClose").addEventListener("click",()=>{
+  packSortDir=packSortDir===0?1:packSortDir===1?-1:0;
+  renderPackTable();
+});
+
+(async()=>{
+  if(toolTok){
+    $("#btnLogin").style.display="none";$("#btnLogout").style.display="";
+    await refresh();
+    await refreshServerClock();
+  }
+})();
+
+
+</script>
+</body>
+</html>

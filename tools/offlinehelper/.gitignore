@@ -1,0 +1,8 @@
+bin/
+obj/
+Tests/bin/
+Tests/obj/
+dist/
+_analysis/
+_verification/
+*.user

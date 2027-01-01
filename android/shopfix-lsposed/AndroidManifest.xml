@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.seraph.shopfix">
+    <queries><package android:name="com.heavenburnsred.seraph" /></queries>
+    <application android:label="Seraph ShopFix LSPosed" android:allowBackup="false" android:extractNativeLibs="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="独立同步本机卡池、礼包、活动、交换所排期与服务器日历；与 OfflineHelper 共用生命周期。" />
+        <meta-data android:name="xposedminversion" android:value="93" />
+        <meta-data android:name="xposedsharedprefs" android:value="true" />
+        <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
+    </application>
+</manifest>

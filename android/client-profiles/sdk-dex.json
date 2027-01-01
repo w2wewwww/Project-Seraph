@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "programId": "hbr-6.13.5-4712",
+      "sourceApkSha256": "a63a3de476a92f2d601d234510501befa98ee77e8635e420ab4223340b4dd1c8",
+      "sourceDexSha256": "b429050298195800a932092914f5bf795ad56a56ad07ca6cd49065700580b64f",
+      "dexBytes": 6842152,
+      "key": {
+        "methodIndex": 42277,
+        "accessFlags": 4098,
+        "codeOffset": 3144956,
+        "codeUnits": 34,
+        "registers": 4,
+        "inputs": 1,
+        "outputs": 3,
+        "tries": 1,
+        "instructionsSha256": "6c91b850c2cdb7d5796134e3c32662ad24f312ce734411093b6e1107d8ade72a"
+      },
+      "products": {
+        "methodIndex": 43542,
+        "accessFlags": 17,
+        "codeOffset": 3230980,
+        "codeUnits": 77,
+        "registers": 6,
+        "inputs": 2,
+        "outputs": 4,
+        "tries": 1,
+        "instructionsSha256": "52c2f5e5513ff893eb9cb2b208c71c31a333f21ed7c2340fcc24f4a2cfa32114"
+      },
+      "constOffset": 3144996,
+      "branchOffset": 3231014,
+      "keyDexSha256": "9dfda67e1fd57043770e5ca72fa9a265aa47abca1fd1fa9d1b97036ae8c858a9",
+      "localProductsDexSha256": "59f6e8b6cd01d512e2d6e949d87a7fb38b3e38abe416bce4a9a8ba049140c44d",
+      "semanticInstructionsEqualToReviewed6130": true
+    }
+  ]
+}

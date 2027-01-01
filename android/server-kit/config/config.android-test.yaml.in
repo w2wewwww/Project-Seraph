@@ -1,0 +1,37 @@
+# Generated into an isolated test instance; never use the PC production config.
+listen: "127.0.0.1:@SERVICE_PORT@"
+tls:
+  enabled: false
+db:
+  dsn: "postgres://seraph_android:@DB_PASSWORD@@127.0.0.1:@DB_PORT@/seraph_android_test?sslmode=disable&pool_max_conns=2&pool_min_conns=0"
+data_dir: "../master"
+fixtures: ""
+signing:
+  mode: "@SIGNING_MODE@"
+  private_key_pem: "@SIGNING_PRIVATE_KEY_PEM@"
+portal:
+  base_url: "http://127.0.0.1:@SERVICE_PORT@"
+  require_email_verification: false
+  country_code: "CN"
+  currency_code: "CNY"
+asset:
+  version: "@ASSET_VERSION@"
+  hash: "@ASSET_HASH@"
+gem:
+  validate_cost: true
+constants:
+  systemLock: []
+  lotteryShop: []
+  lotteryShopAuto: true
+  lotteryShopOverridesFile: "../state/lottery-overrides.json"
+  adminToken: "@ADMIN_TOKEN@"
+  serverClockFile: "../state/server-clock.json"
+  exchangeOverridesFile: "../state/exchange-overrides.json"
+  eventOverridesFile: "../state/event-overrides.json"
+  shopPackOverridesFile: "../state/pack-overrides.json"
+  purchaseLedgerFile: "../state/purchase-ledger.json"
+  shopPacks: []
+  shopPacksAuto: true
+  shopPacksAutoPrice: 0
+  newPlayerGifts: []
+  web_shop_products: []

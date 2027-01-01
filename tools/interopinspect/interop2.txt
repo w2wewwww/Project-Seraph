@@ -1,0 +1,183 @@
+total types=46086
+  ? LuaMethod  [Assembly-CSharp]
+  ? Lily.Domain  [Domain]
+  ? Lily.DomainActiveLotteryShopRepository  [Domain]
+  ? Lily.DomainLotteryShop  [Domain]
+  ? Lily.DomainLotteryShopRepository  [Domain]
+  ? FlatbufferNative.MasterLotteryShop  [MasterData]
+### [Domain] Lily.Domain
+  PRP static Action`1 onActiveLotteryShop
+  PRP static DomainLotteryShopRepository lotteryShop
+  PRP static DomainLotteryShopPanelRepository lotteryShopPanel
+  PRP static DomainActiveLotteryShopRepository activeLotteryShop
+### [Domain] Lily.DomainActiveLotteryShopRepository
+  PRP List`1 domainCache
+  PRP DateTimeOffset nextRefreshTime
+  PRP DisposableContainer disposableList
+  PRP IntPtr ObjectClass
+  PRP IntPtr Pointer
+  PRP Boolean WasCollected
+  MTD List`1 FindAll()
+  MTD Boolean IsActive(Int64 targetId)
+  MTD Boolean IsNeedRefresh()
+  MTD Void OnServerRequest(Object obj)
+### [Domain] Lily.DomainLotteryShopRepository
+  PRP Dictionary`2 domainCache
+  PRP DisposableContainer disposableList
+  PRP IntPtr ObjectClass
+  PRP IntPtr Pointer
+  PRP Boolean WasCollected
+  MTD DomainLotteryShop Get(String label)
+  MTD DomainLotteryShop Get(Int64 id)
+  MTD DomainLotteryShop GetOrNull(Int64 id)
+  MTD List`1 GetActiveShopList()
+  MTD ILotteryBalloon GetActiveCaptionLottery()
+  MTD DomainLotteryShop GetActiveShopDenchoInfo(String& bannerPath, String& caption)
+  MTD List`1 GetActiveShopList(Boolean checkDailyDrawCountAndItem)
+  MTD List`1 GetExpiredShopList()
+  MTD List`1 GetAllShopList()
+  MTD List`1 GetOnlyGameBeginnerLotteryShops()
+  MTD DomainLotteryShop GetOnlyGameBeginnerLotteryShopCanDrawWithItem(Int64 itemId)
+  MTD List`1 GetTermStockItemLotteryShops(Int64 consumeTermStockItemId, Int64 excludeLotteryShopId)
+### [Domain] Lily.DomainLotteryShop
+  PRP String label
+  PRP MasterLotteryShop master
+  PRP Dictionary`2 _selectCardDictionary
+  PRP Dictionary`2 _draftUserSelectCards
+  PRP List`1 _lotteryFirstAcquiredLimitBreakList
+  PRP UserLotteryShop user
+  PRP Boolean isDisplayed
+  PRP Int32 Priority
+  PRP Boolean disableDisplayTermEnd
+  PRP String lotteryBalloonCaption
+  PRP Boolean isAnimateLotteryBalloon
+  PRP Boolean isRestart
+  PRP LotteryShopBannerRestartIconPositionType bannerRestartIconPositonType
+  PRP String lotteryGaugeLabel
+  PRP DomainLotteryGauge lotteryGauge
+  PRP Boolean isLotteryGauge
+  PRP Boolean hasEncore
+  PRP String overrideBgmLabel
+  PRP String titlePath
+  PRP Int64 id
+  PRP LotteryShopTabType tabType
+  PRP Boolean isLotteryShopDefault
+  PRP Boolean isLotteryShopOthers
+  PRP Boolean isSelectTicket
+  PRP Boolean notHasItemThenHide
+  PRP String selectTicketRewardGroupLabel
+  PRP Boolean isSelectList
+  PRP Int32 selectListCount
+  PRP Boolean isAllCardSelected
+  PRP Boolean isDirtyUserLotteryRewardSelect
+  PRP Int64 selectListLotteryRewardGroupId
+  PRP Dictionary`2 selectCardDictionary
+  PRP List`1 selectCards
+  PRP List`1 userLotteryRewardSelectList
+  PRP Boolean isUserLotteryRewardSelectCreated
+  PRP Int32 userSelectedCardCount
+  PRP Dictionary`2 userSelectCards
+  PRP List`1 userSelectCardIds
+  PRP List`1 userSelectRewardIds
+  PRP Dictionary`2 draftUserSelectCards
+  PRP Boolean isDraftAllCardSelected
+  PRP Int32 draftUserSelectedCardCount
+  PRP Boolean isUpdatedDraftUserSelectCards
+  PRP Boolean hasFirstAcquiredLimitBreak
+  PRP List`1 lotteryFirstAcquiredLimitBreakList
+  PRP Int64 styleAnnouncementId
+  PRP Boolean hasDetailCards
+  PRP List`1 detailCards
+  PRP Boolean IsForceHide
+  PRP Boolean IsLimitDrawCount
+  PRP List`1 lotteryShopPanelList
+  PRP Boolean IsNewShop
+  PRP Boolean IsDrawableConsumeItemShop
+  PRP IntPtr ObjectClass
+  PRP IntPtr Pointer
+  PRP Boolean WasCollected
+  MTD UserLotteryShop GetOrCreateUser()
+  MTD DomainLotteryEncore GetEncore()
+  MTD MasterSelectTicketLotteryReward selectTicketRewardId(DomainCard card)
+  MTD Int64 ConvertSelectCardToLotteryRewardId(DomainCard card)
+  MTD Void CreateDraftUserSelectCards()
+  MTD Boolean SetDraftSelectCard(DomainCard card)
+  MTD Void SetDraftSelectCard(Int32 index, DomainCard card)
+  MTD Void SaveDraftUserSelectCards()
+  MTD DomainLotteryFirstAcquiredLimitBreak GetOrNullLotteryFirstAcquiredLimitBreak(String masterCardLabel)
+  MTD List`1 GetLotteries()
+  MTD DomainSelectTicketLottery GetSelectTicketLottery()
+  MTD IEnumerable`1 GetGroupedLotteries()
+  MTD ConsumeType GetConsumeType()
+  MTD List`1 GetTicketItemList()
+  MTD MasterTermStockItem GetMasterTermStockItem()
+  MTD Int32 GetOwnedTermStockItemNum()
+  MTD Int32 GetRemainingTime(Boolean& isSetCloseAt)
+  MTD Int64 GetOpenAt()
+  MTD Int64 GetCloseAt()
+  MTD Void GetTriggerPeriod(Int64& openAt, Int64& closeAt)
+  MTD Boolean IsValidateOnlyGameBeginner()
+  MTD Int32 GetDrawCount()
+  MTD Boolean IsOpened()
+  MTD Boolean IsExpired()
+  MTD Boolean GetSelectTicketForceHide(Boolean isTriggerSaleActive)
+  MTD Int32 GetExchangePoint()
+  MTD Boolean HasExchangePoint()
+  MTD Boolean CanExchangeItem()
+  MTD Void CreateLotteryRewardSelectedLog()
+### [MasterData] FlatbufferNative.MasterLotteryShop
+  PRP String OnlyGameBeginnerReleaseLabel
+  PRP String ReleaseLabel
+### [Assembly-CSharp] LuaMethod
+  MTD static Boolean IsOpenedConquestMission(String conquestMissionLabel)
+  MTD static Boolean IsOpened(String releaseLabel)
+  MTD static Boolean IsOpenedChapter(String chapterLabel)
+  MTD static Boolean IsOpenedCurrentScoreAttackGrade()
+  MTD static Boolean IsStoryHardModeOpened()
+### [Assembly-CSharp] LuaMethod
+  PRP static Single waitUITimeout
+  MTD static IEnumerator AddQuestionTimeLimit(LuaScript parent, String key, String caption, String questions, Single timeLimit, Int32 soundType, Boolean ignoreAlreadyRead, String disableLockAnswer, LuaFunction func, String faceImage, Int32 autoSelection, String alreadyReadConel, Boolean isWide)
+  MTD static IEnumerator AddQuestionTimeLimitSystem(LuaScript parent, String key, String caption, Il2CppStringArray questionList, String faceImage, Single timeLimit, Int32 soundType, Boolean ignoreAlreadyRead, String disableLockAnswer, Action`1 func, Int32 autoSelection, String alreadyReadConel, Boolean isWide)
+  MTD static Void BattleStartTimeline(LuaScript parent, String address, Int32 team, Int32 targetType, String attackerCharacterLabel, Boolean unloadAfterPlay)
+  MTD static Void BattleStartTimelineName(LuaScript parent, String name, Int32 team, Int32 targetType, String attackerCharacterLabel)
+  MTD static Void BattleStartTimelineNameWithoutBind(LuaScript parent, String name)
+  MTD static IEnumerator BattleStartAndWaitTimeline(LuaScript parent, String address, Int32 team, Int32 targetType, String attackerCharacterLabel, Boolean unloadAfterPlay)
+  MTD static IEnumerator BattleStartAndWaitTimelineName(LuaScript parent, String name, Int32 team, Int32 targetType, String attackerCharacterLabel)
+  MTD static IEnumerator BattleStartAndWaitTimelineNameWithoutBind(LuaScript parent, String name)
+  MTD static IEnumerator BattlePrepareTimeline(LuaScript parent, String address)
+  MTD static Void BattleUnloadTimeline(LuaScript parent, String address)
+  MTD static Void DestroyAllTimeline()
+  MTD static Void DestroyTimeline(String name)
+  MTD static Void SetBikeChaseDefaultModeTime(Single defaultModeTime)
+  MTD static Void SetBikeChaseLeaderModeTime(Single leaderModeTime)
+  MTD static Void ResetTimeScale(String key)
+  MTD static Void Field_jumpAnimationTime(LuaScript parent, String key, String animationName, Single startTime, Single blendTime, Single playSpeed)
+  MTD static Void Field_setCharacterFootstepCooldownTime(LuaScript parent, String key, Single cdTime)
+  MTD static Void Field_resetCharacterFootstepCooldownTime(LuaScript parent, String key)
+  MTD static Void StartTimeline(LuaScript parent, String key)
+  MTD static IEnumerator WaitTimeline(String key)
+  MTD static IEnumerator Field_instantiateTimeline(LuaScript parent, String address, String sceneName)
+  MTD static IEnumerator Field_instantiateTimelineV2(LuaScript parent, String address, String sceneName, Boolean autoDestroy)
+  MTD static IEnumerator Field_prepareTimeline(LuaScript parent, String key)
+  MTD static Void Field_setMutedTimelineTrackGroup(LuaScript parent, String key, Boolean muted, String targetName)
+  MTD static Boolean IsFreeTimePlayed(LuaScript parent)
+  MTD static Void Field_setOverwriteTimeFrame(TimeFrame overwriteTimeFrame)
+  MTD static Void Field_setFieldEnemyDisableTimer(LuaScript parent, String enemyName, String type, Single time)
+  MTD static Int32 GetTimeFrame()
+  MTD static String GetCurrentTimebox()
+  MTD static String GetTimeBoxPlayerCharacterLabel()
+  MTD static Boolean GameIsLatestTimebox()
+  MTD static Void ResetNarashinoFreeTime()
+  MTD static Boolean ResumeTimebox(String label)
+  MTD static Boolean TimeboxFailSafeRepeat()
+  MTD static IEnumerator ClearTimebox(LuaScript parent, String label)
+  MTD static Boolean StartBathTime()
+  MTD static Void EndBathTime()
+  MTD static Boolean IsBathTime(String questLabel)
+  MTD static Int32 GetCountDownTimer()
+  MTD static Void StopCountDownTimer()
+  MTD static Void ResumeCountDownTimer()
+  MTD static Void RegisterTimerEvent(LuaScript parent, LuaFunction luaFunction, Single time)
+  MTD static IEnumerator GoToFreetime(LuaScript parent)
+  MTD static Void SetTimeTransition(Boolean isSeparatePartChange, Boolean isForceDisableSeparateLabel, String forcePrevTimeboxLabel)
+  MTD static IEnumerator ShowFishingTimeInfo(LuaScript parent)

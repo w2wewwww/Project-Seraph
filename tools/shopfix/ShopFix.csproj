@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>ShopFix</AssemblyName>
+    <RootNamespace>Seraph.ShopFix</RootNamespace>
+    <LangVersion>10</LangVersion>
+    <Nullable>disable</Nullable>
+    <RestorePackages>false</RestorePackages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx.Core">
+      <HintPath>$(SeraphGameRoot)\BepInEx\core\BepInEx.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP">
+      <HintPath>$(SeraphGameRoot)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(SeraphGameRoot)\BepInEx\core\0Harmony.dll</HintPath>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(SeraphGameRoot)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="Il2Cppmscorlib">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\Il2Cppmscorlib.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\UnityEngine.UIModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\UnityEngine.AnimationModule.dll</HintPath>
+    </Reference>
+    <Reference Include="OniUI">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\OniUI.dll</HintPath>
+    </Reference>
+    <Reference Include="UI">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\UI.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\UnityEngine.UI.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\UnityEngine.TextRenderingModule.dll</HintPath>
+    </Reference>
+    <Reference Include="OniHcShop">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\OniHcShop.dll</HintPath>
+    </Reference>
+    <Reference Include="OniState">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\OniState.dll</HintPath>
+    </Reference>
+    <Reference Include="Arbor">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\Arbor.dll</HintPath>
+    </Reference>
+    <Reference Include="Domain">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\Domain.dll</HintPath>
+    </Reference>
+    <Reference Include="HTTPComm">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\HTTPComm.dll</HintPath>
+    </Reference>
+    <Reference Include="MasterData">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\MasterData.dll</HintPath>
+    </Reference>
+    <Reference Include="WFS.Gamelib.Payment">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\WFS.Gamelib.Payment.dll</HintPath>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(SeraphGameRoot)\BepInEx\interop\Assembly-CSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
+

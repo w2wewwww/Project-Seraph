@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "kind": "seraph-android-verified-resource-profile",
+  "profileId": "hbr-6.13.0-4696-arm64-title-v1",
+  "resourceIoEnabledByDefault": false,
+  "networkEnabled": false,
+  "sdkGatewayEnabled": false,
+  "packageName": "com.heavenburnsred.seraph",
+  "versionName": "6.13.0",
+  "versionCode": 4696,
+  "metadataVersion": 31,
+  "currentSignerCertificateSha256": "da8866de249c47be7d135516a6a33af42cca33f3dcf69829884bf76ceade669f",
+  "requireSingleCurrentSigner": true,
+  "acceptHistoricalSignerInsteadOfCurrent": false,
+  "uidPolicy": "actual PackageManager UID equals native getuid; never a compiled numeric UID",
+  "cloneContextExternalFilesSuffix": "/Android/data/com.heavenburnsred.seraph/files",
+  "brokerSocket": "@seraph.resources.v1",
+  "expectedBrokerUid": 0,
+  "inputs": [
+    {
+      "label": "libunity.so",
+      "member": "lib/arm64-v8a/libunity.so",
+      "bytes": 26936792,
+      "sha256": "ceb7801f4437e8aedc8a490b364bb1ae91d5e5d4a0c10f6a9339d62aa60a125e",
+      "stored": true,
+      "buildId": "3986f6be6d750cd450e923b8a143d9ecaa347e36"
+    },
+    {
+      "label": "libcri_ware_unity.so",
+      "member": "lib/arm64-v8a/libcri_ware_unity.so",
+      "bytes": 2522632,
+      "sha256": "f35c9684478c9f4773e0ed7ff8e40bba241e06de010b387a30caf67472666c57",
+      "stored": true,
+      "buildId": "277d14d5c9ddcebb4618a556c0b92bd76cf42687"
+    },
+    {
+      "label": "libil2cpp.so",
+      "member": "lib/arm64-v8a/libil2cpp.so",
+      "bytes": 159860992,
+      "sha256": "14d89ac076291a0457ad1ba1b622bc7e884070137db4b8bf37b99349f9d2e950",
+      "stored": true,
+      "buildId": "4618a298c531e54fcff819fbf369619749e3b3c5"
+    },
+    {
+      "label": "global-metadata.dat",
+      "member": "assets/bin/Data/Managed/Metadata/global-metadata.dat",
+      "bytes": 32033440,
+      "sha256": "f7e4d9b58112d6d37db9cde11535ca0f6478d11d4ee5e95af94b3a5e0658804c",
+      "stored": false,
+      "buildId": null
+    }
+  ],
+  "stageOne": {
+    "name": "title-unity",
+    "scopedModules": ["libunity.so"],
+    "prelaunchIndexBatchCount": 1,
+    "prelaunchIndexNeedsVmLease": false,
+    "sourceKind": 1,
+    "titleCandidate": {
+      "cacheKey": "c6485904757726fe6a6478ccf9d7ede1",
+      "version": "c73a468f9f8031e3be5a8f83838b485a",
+      "relativePath": "c6485904757726fe6a6478ccf9d7ede1/c73a468f9f8031e3be5a8f83838b485a/__data",
+      "expectedSize": 834832,
+      "expectedMtimeUnix": 1786774828,
+      "rootObservedSha256": "752aeb819eef625ac0ec3ba772aefd45e5a086c935ca74c790b24da3cf3b4a4e",
+      "rootObservationUid": 0,
+      "freshCloneBrokerValidationRequired": true,
+      "cloneResourceLoaded": false,
+      "bundleDecodedValidated": false
+    },
+    "successRequires": [
+      "actual installed signer/version/UID and all four whole-member SHA gates passed",
+      "prelaunch title-index outcome recorded before original Unity Activity launch",
+      "mapped Unity exact verified origin and BuildID passed",
+      "scoped import installation enabled without rollback or unknown slot/protection failures",
+      "actual game title resource reads observed separately from initialization probes",
+      "title UI progress observed without network permission"
+    ]
+  },
+  "stageTwo": {
+    "name": "cri-playback",
+    "enabled": false,
+    "requiresSeparateAcceptance": true,
+    "soundIndexOrPlayerPrefsCopied": false,
+    "managedMethodsInvoked": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "sourceBaseline": "2026.12.31-r3",
+  "components": {
+    "android": "base plus final durable manager, production native and r3 plugin overlays",
+    "server": "production repaired Lilypad plus complete latest admin bridge",
+    "windows": "authored source and scripts restored from the user source archive"
+  },
+  "personalArtifactsOmitted": [
+    "signing keys and passwords",
+    "accounts, saves and database checkpoints",
+    "packet captures and runtime diagnostics",
+    "original game binaries, metadata and downloaded resources",
+    "installed repair APKs and SDK/toolchain caches"
+  ],
+  "upstreamDependencies": {
+    "lilypad": "SeraphArchive/lilypad (MIT)",
+    "clientpatch": "SeraphArchive/clientpatch (MIT)",
+    "shadowhook": {
+      "repository": "bytedance/android-inline-hook",
+      "commit": "854c775c2c3676e57a0f383597ebf420b5204161",
+      "license": "MIT"
+    }
+  },
+  "licensePolicy": "Project-authored code MIT; third-party files retain their original terms."
+}

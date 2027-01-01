@@ -1,0 +1,5 @@
+/out/
+/build/
+/*.test
+/*.exe
+/config.local.json

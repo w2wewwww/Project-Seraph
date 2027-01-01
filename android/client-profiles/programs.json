@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "package": "com.heavenburnsred.seraph",
+  "defaultProgramId": "hbr-6.13.5-4712",
+  "signerSha256": "da8866de249c47be7d135516a6a33af42cca33f3dcf69829884bf76ceade669f",
+  "programs": [
+    {
+      "id": "hbr-6.13.0-4696",
+      "ready": true,
+      "versionName": "6.13.0",
+      "versionCode": 4696,
+      "metadataVersion": 31,
+      "il2cppBuildId": "4618a298c531e54fcff819fbf369619749e3b3c5",
+      "il2cppSha256": "14d89ac076291a0457ad1ba1b622bc7e884070137db4b8bf37b99349f9d2e950",
+      "metadataSha256": "f7e4d9b58112d6d37db9cde11535ca0f6478d11d4ee5e95af94b3a5e0658804c",
+      "assemblyCount": 191,
+      "nativeEntryProfileId": "6.13.0-4696",
+      "builtinResourceVersion": "6.13.0",
+      "builtinCatalogId": "ac88a6545d2eddd59f2bab758b4f9f6c15f99903"
+    },
+    {
+      "id": "hbr-6.13.5-4712",
+      "ready": true,
+      "versionName": "6.13.5",
+      "versionCode": 4712,
+      "metadataVersion": 31,
+      "il2cppBuildId": "2e139ad5c76530ae02fa9a1e829ad3ee6d8baa98",
+      "il2cppSha256": "de1bfd6f51d8e699e2ed5f3bf6a41a1aa32d994219a184f19036a2a26ac4d620",
+      "metadataSha256": "f49575acacd50d6c557f28212524ea108250aebcbfd87b827257fd0c7eb07a3b",
+      "assemblyCount": 193,
+      "nativeEntryProfileId": "6.13.5-4712",
+      "builtinResourceVersion": "6.13.5",
+      "builtinCatalogId": "086142bc2ef2c63f1163c3c32763ca37b3eb5924"
+    }
+  ]
+}

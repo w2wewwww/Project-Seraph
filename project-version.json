@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "project": "Project Seraph",
+  "sourceBaseline": "2026.12.31-r3",
+  "managerVersion": "0.5.19",
+  "managerVersionCode": 93,
+  "clientProgramVersion": "6.14.0",
+  "clientVersionCode": 4748,
+  "modules": [
+    {
+      "package": "org.seraph.offlinehelper",
+      "versionName": "0.2.5",
+      "versionCode": 49,
+      "apkSha256": "f3781d8c905e973b679218cc0bd025f53905ff89eae1e56435c68dbde50f624a",
+      "sourceFingerprint": "7ca08df3a653dc5dac962176f4663e608552cda0c98fce71ef321f497f06e965"
+    },
+    {
+      "package": "org.seraph.shopfix",
+      "versionName": "0.1.34",
+      "versionCode": 48,
+      "apkSha256": "6ce3b5deca3e4f2c16b2657d19db70c9d00d4f90ef3fe30b6667d63e7a555837",
+      "sourceFingerprint": "32a502fc86e4b8d70301e47a4ae22f180bee5adce19d90650c87502640067d03"
+    }
+  ],
+  "gameBinariesIncluded": false,
+  "personalDataIncluded": false,
+  "publishedSourceValidation": "Historical local validation only; fresh repository CI results are recorded separately."
+}

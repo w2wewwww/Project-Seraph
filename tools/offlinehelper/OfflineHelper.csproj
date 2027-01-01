@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>Seraph.OfflineHelper</AssemblyName>
+    <RootNamespace>Seraph.OfflineHelper</RootNamespace>
+    <Version>0.1.6</Version>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PathMap>$(MSBuildProjectDirectory)=/_/offlinehelper</PathMap>
+    <InteropDir Condition="'$(InteropDir)' == ''">$(GameDir)/BepInEx/interop</InteropDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Tests/**/*.cs" />
+    <Compile Remove="_archive/**/*.cs" />
+    <Compile Remove="_analysis/**/*.cs" />
+    <Reference Include="BepInEx.Core" HintPath="$(GameDir)/BepInEx/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="BepInEx.Unity.IL2CPP" HintPath="$(GameDir)/BepInEx/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)/BepInEx/core/0Harmony.dll" Private="false" />
+    <Reference Include="Il2CppInterop.Runtime" HintPath="$(GameDir)/BepInEx/core/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="Il2CppInterop.Common" HintPath="$(GameDir)/BepInEx/core/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="Il2Cppmscorlib" HintPath="$(InteropDir)/Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="Il2CppSystem.Core" HintPath="$(InteropDir)/Il2CppSystem.Core.dll" Private="false" />
+    <Reference Include="Battle.Core" HintPath="$(InteropDir)/Battle.Core.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(InteropDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="OniState" HintPath="$(InteropDir)/OniState.dll" Private="false" />
+    <Reference Include="Arbor" HintPath="$(InteropDir)/Arbor.dll" Private="false" />
+    <Reference Include="Domain" HintPath="$(InteropDir)/Domain.dll" Private="false" />
+    <Reference Include="MasterData" HintPath="$(InteropDir)/MasterData.dll" Private="false" />
+    <Reference Include="HTTPCommGenerated" HintPath="$(InteropDir)/HTTPCommGenerated.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(InteropDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(InteropDir)/UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(InteropDir)/UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(InteropDir)/UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(InteropDir)/UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(InteropDir)/UnityEngine.UI.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == ''" Text="Pass -p:GameDir=the game directory, or use build.ps1." />
+    <Error Condition="!Exists('$(InteropDir)/Domain.dll')" Text="Generate current BepInEx interop assemblies before building." />
+  </Target>
+</Project>

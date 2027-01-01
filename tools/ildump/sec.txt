@@ -1,0 +1,5 @@
+dump.cs methods=266696  PE imageBase=0x180000000 (dump VA base 0x7ffdc4b70000)
+0x19257a0  rva
+dump.cs methods=266696  PE imageBase=0x180000000 (dump VA base 0x7ffdc4b70000)
+
+########## rva ##########!! rva 0x19257a0 not mapped in file

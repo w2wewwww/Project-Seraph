@@ -1,0 +1,121 @@
+// This helper is staged in an external lilypad module with the exact current
+// config, protocol, codec and signer source. It opens no listener or database.
+package main
+
+import (
+	"bytes"
+    "crypto"
+    "crypto/rand"
+    "crypto/rsa"
+    "crypto/sha1"
+    "crypto/sha256"
+    "crypto/x509"
+    "encoding/base64"
+    "encoding/hex"
+    "encoding/json"
+    "encoding/pem"
+    "flag"
+    "fmt"
+    "os"
+    "path/filepath"
+
+    "lilypad/internal/codec"
+    "lilypad/internal/config"
+    "lilypad/internal/sign"
+)
+
+type sample struct {
+    Name string `json:"name"`
+    ExpectedAccepted bool `json:"expectedAccepted"`
+    ObservedAccepted bool `json:"observedAccepted"`
+    WireSHA256 string `json:"wireSha256"`
+    WireBytes int `json:"wireBytes"`
+    DecodedValue string `json:"decodedValue"`
+    VerificationError string `json:"verificationError,omitempty"`
+}
+
+func write(path string, data []byte) error {
+    if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil { return err }
+    return os.WriteFile(path, data, 0644)
+}
+
+func publicPEM(key *rsa.PublicKey) ([]byte, []byte, error) {
+    der, err := x509.MarshalPKIXPublicKey(key)
+    if err != nil { return nil, nil, err }
+    return pem.EncodeToMemory(&pem.Block{Type:"PUBLIC KEY", Bytes:der}), der, nil
+}
+
+func run() error {
+    keyPath := flag.String("key", "", "private test PEM path")
+    configPath := flag.String("config", "", "private preview configuration path")
+    output := flag.String("output", "", "public material directory")
+    flag.Parse()
+    if *keyPath == "" || *configPath == "" || *output == "" { return fmt.Errorf("explicit key, config and output paths are required") }
+    keyBytes, err := os.ReadFile(*keyPath)
+    if err != nil { return err }
+    block, _ := pem.Decode(keyBytes)
+    if block == nil { return fmt.Errorf("test key is not PEM") }
+    key, err := x509.ParsePKCS1PrivateKey(block.Bytes)
+    if err != nil { return err }
+    if key.N.BitLen() != 2048 { return fmt.Errorf("the independent test key must be RSA-2048") }
+    cfg, err := config.Load(*configPath)
+    if err != nil { return err }
+	configuredKey, err := os.ReadFile(cfg.Signing.PrivateKeyPEM)
+	if err != nil { return err }
+	if cfg.Signing.Mode != "rsa" || !bytes.Equal(configuredKey, keyBytes) {
+        return fmt.Errorf("preview configuration does not use this test key")
+    }
+	signer, err := sign.NewRSASigner(configuredKey)
+    if err != nil { return err }
+    public, der, err := publicPEM(&key.PublicKey)
+    if err != nil { return err }
+    if err := write(filepath.Join(*output, "public", "server-signing-public.pem"), public); err != nil { return err }
+    if err := write(filepath.Join(*output, "public", "server-signing-spki.der"), der); err != nil { return err }
+    wire, err := codec.Encode(map[string]any{"kind":"seraph-signature-boundary-test", "schemaVersion":1, "value":7})
+    if err != nil { return err }
+    signed, ok := signer.Sign(wire)
+    if !ok { return fmt.Errorf("the actual server signer did not produce a signature") }
+    signature, err := base64.StdEncoding.DecodeString(signed)
+    if err != nil { return err }
+    changed, err := codec.Encode(map[string]any{"kind":"seraph-signature-boundary-test", "schemaVersion":1, "value":8})
+    if err != nil { return err }
+    badSignature := append([]byte(nil), signature...)
+    badSignature[0] ^= 1
+    other, err := rsa.GenerateKey(rand.Reader, 2048)
+    if err != nil { return err }
+    fixtures := []struct{name string; body []byte; sig []byte; public *rsa.PublicKey; accepted bool}{
+        {"valid", wire, signature, &key.PublicKey, true},
+        {"body-changed", changed, signature, &key.PublicKey, false},
+        {"signature-changed", wire, badSignature, &key.PublicKey, false},
+        {"wrong-key", wire, signature, &other.PublicKey, false},
+    }
+    results := make([]sample, 0, len(fixtures))
+    for _, fixture := range fixtures {
+        hash := sha1.Sum(fixture.body)
+        verifyErr := rsa.VerifyPKCS1v15(fixture.public, crypto.SHA1, hash[:], fixture.sig)
+        accepted := verifyErr == nil
+        if accepted != fixture.accepted { return fmt.Errorf("signature boundary did not match expectation: %s", fixture.name) }
+        decoded, err := codec.Decode(fixture.body)
+        if err != nil { return fmt.Errorf("fixture does not decode: %s: %w", fixture.name, err) }
+        directory := filepath.Join(*output, "samples", fixture.name)
+        if err := write(filepath.Join(directory, "wire.bin"), fixture.body); err != nil { return err }
+        if err := write(filepath.Join(directory, "x-signature.txt"), []byte(base64.StdEncoding.EncodeToString(fixture.sig)+"\n")); err != nil { return err }
+        decodedJSON, err := json.MarshalIndent(decoded, "", "  ")
+        if err != nil { return err }
+        if err := write(filepath.Join(directory, "decoded.json"), append(decodedJSON, '\n')); err != nil { return err }
+        fixturePublic, _, err := publicPEM(fixture.public)
+        if err != nil { return err }
+        if err := write(filepath.Join(directory, "public.pem"), fixturePublic); err != nil { return err }
+        digest := sha256.Sum256(fixture.body)
+        result := sample{Name:fixture.name, ExpectedAccepted:fixture.accepted, ObservedAccepted:accepted, WireSHA256:hex.EncodeToString(digest[:]), WireBytes:len(fixture.body), DecodedValue:decoded["value"].(json.Number).String()}
+        if verifyErr != nil { result.VerificationError = verifyErr.Error() }
+        results = append(results, result)
+    }
+    resultJSON, err := json.MarshalIndent(map[string]any{"schemaVersion":1, "keyBits":key.N.BitLen(), "signatureAlgorithm":"RSA/PKCS#1 v1.5/SHA-1", "signedBytes":"final chained-XOR(gzip(JSON)) wire body", "actualConfigLoadValidated":true, "actualServerSignerValidated":true, "actualServerCodecValidated":true, "samples":results, "servicesStarted":false}, "", "  ")
+    if err != nil { return err }
+    return write(filepath.Join(*output, "go-verification.json"), append(resultJSON, '\n'))
+}
+
+func main() {
+    if err := run(); err != nil { fmt.Fprintln(os.Stderr, "signature material check failed:", err); os.Exit(1) }
+}

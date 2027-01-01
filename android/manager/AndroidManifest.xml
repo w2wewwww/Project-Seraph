@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.seraph.manager">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <queries><package android:name="com.heavenburnsred.seraph" /><package android:name="com.heavenburnsred" /></queries>
+    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Seraph 本地服务管理" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="true">
+        <activity android:name=".ManagerActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".UpdateActivity" android:exported="false" />
+        <receiver android:name=".UpdateInstallReceiver" android:exported="false" />
+        <service android:name=".UpdateFinalizeService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".LocalSyncService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".NativeServerService" android:process=":native_service" android:exported="false" android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>

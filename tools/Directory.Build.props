@@ -1,0 +1,6 @@
+<Project>
+  <!-- User-supplied game/interoperability assemblies must remain external. -->
+  <PropertyGroup>
+    <SeraphGameRoot Condition="'$(SeraphGameRoot)' == ''">$(SERAPH_GAME_ROOT)</SeraphGameRoot>
+  </PropertyGroup>
+</Project>

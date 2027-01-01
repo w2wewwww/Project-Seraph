@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seraph 手机存档管理</title>
+<style>
+  :root{--bg:#12151b;--panel:#1a1f28;--line:#2a3240;--fg:#e4e8ef;--dim:#8b98ab;--acc:#4da3ff;--warn:#ffb454;--bad:#ff6b6b;--ok:#5dd39e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+  header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  h1{font-size:16px;margin:0 12px 0 0;font-weight:600}
+  .sp{flex:1}
+  main{display:flex;min-height:calc(100vh - 61px)}
+  nav{width:150px;border-right:1px solid var(--line);padding:10px 0;flex:0 0 auto}
+  nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--dim);padding:9px 16px;cursor:pointer;font-size:14px;border-left:3px solid transparent}
+  nav button.on{color:var(--fg);background:#20263200;border-left-color:var(--acc);color:var(--acc)}
+  nav button .b{float:right;font-size:11px;color:var(--warn)}
+  section{flex:1;padding:16px 20px;overflow:auto;min-width:0}
+  button,input,select,textarea{font:inherit;color:var(--fg);background:#20262f;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+  button.act{cursor:pointer}
+  button.act:hover{border-color:var(--acc)}
+  input[type=number]{width:104px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=text],input[type=search]{width:240px}
+  table{border-collapse:collapse;width:100%;max-width:1100px}
+  th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--dim);font-weight:500;font-size:12px;position:sticky;top:0;background:var(--bg)}
+  td.n{font-variant-numeric:tabular-nums;color:var(--dim)}
+  .nm{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#2a3240;color:var(--dim);margin-left:6px}
+  .row-del{background:none;border:0;color:var(--dim);cursor:pointer;font-size:16px;padding:0 6px}
+  .row-del:hover{color:var(--bad)}
+  .msg{padding:8px 12px;border-radius:6px;margin:0 0 12px;font-size:13px;white-space:pre-wrap}
+  .msg.info{background:#182636;color:var(--acc)}
+  .msg.bad{background:#2a1b1d;color:var(--bad)}
+  .msg.ok{background:#152821;color:var(--ok)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;max-width:1100px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .card h3{margin:0 0 8px;font-size:13px;color:var(--dim);font-weight:500}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+  .kv label{color:var(--dim)}
+  .hint{color:var(--dim);font-size:12px;margin:8px 0 0}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  textarea{width:100%;min-height:150px;font-family:Consolas,monospace;font-size:12px}
+  #login{max-width:420px;margin:12vh auto;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  #login input{width:100%;margin:6px 0}
+  .modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:20}
+  .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;max-width:560px}
+  .modal .box p{margin:0 0 16px;white-space:pre-wrap}
+  #toast{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;flex-direction:column;gap:8px}
+  #toast div{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;max-width:420px;white-space:pre-wrap}
+  #toast div.bad{border-left-color:var(--bad)} #toast div.ok{border-left-color:var(--ok)}
+  .hidden{display:none!important}
+  .scroll{overflow-x:auto;max-width:100%}
+  .scroll table{min-width:100%}
+  .cnt{color:var(--dim);font-size:12px;margin-left:6px}
+  .cnt.ok{color:var(--ok)} .cnt.bad{color:var(--bad)}
+  input.dn{width:150px}
+  a{color:var(--acc)}
+  button,input,select{min-height:42px}
+  input[type=checkbox]{min-height:20px;min-width:20px}
+  #targetUserId{width:170px}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  .sub{color:var(--dim);font-size:12px}
+  @media(max-width:720px){
+    header{position:static;padding:12px;gap:8px}
+    header h1{width:100%}
+    header button.act{flex:1 1 120px}
+    header .sp{display:none}
+    #who{width:100%;overflow-wrap:anywhere;margin:0}
+    main{display:block;min-height:0}
+    nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px;gap:4px;scroll-snap-type:x proximity}
+    nav button{white-space:nowrap;width:auto;flex:0 0 auto;padding:10px 12px;border-left:0;border-bottom:3px solid transparent;scroll-snap-align:start}
+    nav button.on{border-left:0;border-bottom-color:var(--acc)}
+    nav button .b{float:none;margin-left:6px}
+    section{padding:12px;overflow-x:hidden}
+    .grid{grid-template-columns:minmax(0,1fr)}
+    .bar input[type=search]{width:100%;flex:1 1 200px;min-width:0}
+    .bar select{max-width:100%!important}
+    .modal{padding:12px;align-items:center}
+    .modal .box{max-width:100%;max-height:90vh;overflow:auto;padding:16px}
+    .modal button{margin:4px 0;min-height:44px}
+    #login{margin:8vh 12px;padding:20px;max-width:none}
+    #toast{left:12px;right:12px;bottom:12px}
+    #toast div{max-width:100%;overflow-wrap:anywhere}
+    #rawJson{min-height:320px;font-size:14px}
+    #saBadge .bar{align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>手机存档管理</h1>
+  <p class="hint">输入本地管理令牌，与服务器管理后台使用同一令牌。</p>
+  <input type="password" id="adminToken" placeholder="管理令牌（adminToken）" autocomplete="off">
+  <input type="text" id="loginUserId" placeholder="目标账号 ID（只有一个账号时可留空）" inputmode="numeric" autocomplete="off">
+  <button class="act" id="doLogin" style="width:100%;margin-top:10px">登录</button>
+  <div id="loginMsg"></div>
+</div>
+
+<header class="hidden" id="bar">
+  <h1>Seraph 手机存档管理</h1>
+  <span id="who" class="cnt"></span>
+  <span class="sp"></span>
+  <a href="/">服务器管理</a>
+  <a href="/save-sync/">电脑 ↔ 手机存档同步</a>
+  <label>目标账号 <input type="text" id="targetUserId" inputmode="numeric" autocomplete="off"></label>
+  <button class="act" id="targetLoad">读取此账号</button>
+  <label style="display:flex;align-items:center;gap:6px;color:var(--dim)">名称语言
+    <select id="lang" style="width:auto"></select>
+  </label>
+  <button class="act" id="pull">重新拉取存档</button>
+  <label style="display:flex;align-items:center;gap:6px;color:var(--dim)">
+    <input type="checkbox" id="withGems" checked style="width:auto">连同钻石一起写回
+  </label>
+  <button class="act" id="save" style="border-color:var(--acc)">保存并覆盖存档</button>
+  <button class="act" id="dump">下载 JSON</button>
+  <button class="act" id="loadFile">载入 JSON</button>
+  <input type="file" id="archiveFile" accept=".json,application/json" class="hidden">
+  <button class="act" id="logout">退出</button>
+</header>
+
+<main class="hidden" id="app">
+  <nav id="tabs"></nav>
+  <section id="pane"><div class="msg info">点右上角「重新拉取存档」载入数据。</div></section>
+</main>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const NativeJSON = JSON;
+const JSON_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
+class RawNumber {
+  constructor(raw){ if(!JSON_NUMBER.test(raw)) throw new Error("数字格式不正确"); this.raw=raw; Object.freeze(this); }
+  toString(){ return this.raw; }
+  valueOf(){ return Number(this.raw); }
+}
+// Preserve numeric JSON values that a JavaScript double cannot round-trip.
+function parseJSON(text){
+  if(typeof text!=="string") throw new Error("JSON 内容必须是文本");
+  let pos=0;
+  const white=()=>{while(/[\x20\t\r\n]/.test(text[pos]||"\0")) pos++;};
+  function value(depth){
+    if(depth>200) throw new Error("JSON 层级过深");
+    white(); const start=pos, c=text[pos];
+    if(c==='"'){
+      pos++;
+      while(pos<text.length){if(text[pos]==='\\'){pos+=2;continue;}if(text[pos++]==='"') return NativeJSON.parse(text.slice(start,pos));}
+      throw new Error("JSON 字符串未结束");
+    }
+    if(c==='{' || c==='['){
+      const array=c==='[', end=array?']':'}', out=array?[]:{}; pos++; white();
+      if(text[pos]===end){pos++;return out;}
+      while(true){
+        if(array) out.push(value(depth+1));
+        else{
+          white(); if(text[pos]!=='"') throw new Error("JSON 对象字段必须是字符串");
+          const key=value(depth+1); white(); if(text[pos++]!==':') throw new Error("JSON 对象缺少冒号");
+          const item=value(depth+1);
+          Object.defineProperty(out,key,{value:item,writable:true,enumerable:true,configurable:true});
+        }
+        white(); if(text[pos]===end){pos++;return out;}
+        if(text[pos++]!==',') throw new Error("JSON 缺少逗号");
+      }
+    }
+    for(const [word,item] of [['true',true],['false',false],['null',null]]){
+      if(text.startsWith(word,pos)){pos+=word.length;return item;}
+    }
+    const match=/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(pos));
+    if(!match) throw new Error("JSON 值不正确");
+    const raw=match[0];pos+=raw.length;
+    const number=Number(raw);
+    return Number.isSafeInteger(number) && raw!=="-0" && /^-?(?:0|[1-9]\d*)$/.test(raw) ? number : new RawNumber(raw);
+  }
+  const result=value(0);white();if(pos!==text.length) throw new Error("JSON 后面还有多余内容");return result;
+}
+function encodeJSON(item,_unused,space=0){
+  const unit=typeof space==='number'?' '.repeat(Math.min(10,Math.max(0,space))):String(space).slice(0,10), seen=new WeakSet();
+  function encode(v,depth){
+    if(depth>200) throw new Error("JSON 层级过深");
+    if(v instanceof RawNumber) return v.raw;
+    if(v===null) return 'null';
+    if(typeof v==='number'){if(!Number.isFinite(v)) throw new Error("数字必须有限");return NativeJSON.stringify(v);}
+    if(typeof v==='string'||typeof v==='boolean') return NativeJSON.stringify(v);
+    if(v===undefined) return undefined;
+    if(typeof v!=='object') throw new Error("无法编码 JSON 值");
+    if(seen.has(v)) throw new Error("JSON 存在循环引用");seen.add(v);
+    const array=Array.isArray(v), parts=[];
+    for(const key of (array?v.keys():Object.keys(v))){
+      const encoded=encode(v[key],depth+1);
+      if(array) parts.push(encoded===undefined?'null':encoded);
+      else if(encoded!==undefined) parts.push(NativeJSON.stringify(key)+(unit?': ':':')+encoded);
+    }
+    seen.delete(v);const open=array?'[':'{',close=array?']':'}';
+    if(!parts.length) return open+close;
+    return unit?open+'\n'+unit.repeat(depth+1)+parts.join(',\n'+unit.repeat(depth+1))+'\n'+unit.repeat(depth)+close:open+parts.join(',')+close;
+  }
+  return encode(item,0);
+}
+function isNumeric(v){return typeof v==='number'||v instanceof RawNumber;}
+function numericInput(text){const value=parseJSON(text.trim());if(!isNumeric(value)) throw new Error("请输入数字");return value;}
+function safeInteger(text,label,minimum=0){const value=Number(text);if(!/^\d+$/.test(String(text))||!Number.isSafeInteger(value)||value<minimum) throw new Error(label+"必须是有效整数");return value;}
+function integerSum(a,b){
+  if(!/^-?\d+$/.test(String(a))||!/^-?\d+$/.test(String(b))) throw new Error("数量必须是整数");
+  const result=BigInt(String(a))+BigInt(String(b));return result<=BigInt(Number.MAX_SAFE_INTEGER)&&result>=BigInt(Number.MIN_SAFE_INTEGER)?Number(result):new RawNumber(String(result));
+}
+const S = { token: sessionStorage.getItem("satool") || "", archive: null, baseline: null, revision: "", targetUserId: "", loading: false, writePending: false,
+            master: {}, tab: "overview", dirty: new Set(),
+            lang: localStorage.getItem("seraphSaveLang") || "ja", dicts: {}, dictFiles: [], pending: {}, paneBound: false, renderGeneration: 0, rawDrafts: Object.create(null) };
+
+const VIEWS = [
+  { id:"overview",  label:"概览" },
+  { id:"backups",   label:"备份" },
+  { id:"saveadmin",  label:"rank/主线" },
+  { id:"user_item",        label:"物品",   table:"user_item",        master:"MasterItem.json",        key:"_id" },
+  { id:"user_currency",    label:"货币",   table:"user_currency",    master:"MasterCurrency.json",    key:"_id" },
+  { id:"user_character",   label:"角色",   table:"user_character",   master:"MasterCharacter.json",   key:"_masterCharacterId" },
+  { id:"user_accessory",   label:"饰品",   table:"user_accessory",   master:"MasterAccessory.json",   key:"_id" },
+  { id:"user_weapon",      label:"武器",   table:"user_weapon",      master:"MasterWeapon.json",      key:"_id" },
+  { id:"raw",       label:"全部表" },
+];
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+// 服务器导出的排版和编辑器里的 JSON 不同，比对前统一成紧凑形式；exportedAt 每次导出都变，
+// 不参与分歧判断，否则守卫会把「没人写过」误报成分歧
+function norm(text){
+  try { const o = parseJSON(text); delete o.exportedAt; return encodeJSON(o); } catch(e){ return null; }
+}
+function msg(kind, text){ $("#pane").insertAdjacentHTML("afterbegin", `<div class="msg ${kind}">${esc(text)}</div>`); }
+function clearMsgs(){ document.querySelectorAll("#pane .msg").forEach(n => n.remove()); }
+function toast(kind, text){
+  const d = document.createElement("div"); d.className = kind; d.textContent = text;
+  $("#toast").appendChild(d); setTimeout(() => d.remove(), 8000);
+}
+function askConfirm(text, onYes, label="确认"){
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="box"><p>${esc(text)}</p>
+    <button class="act" data-no>取消</button> <button class="act" data-yes style="border-color:var(--bad);color:var(--bad)">${esc(label)}</button></div>`;
+  document.body.appendChild(m);
+  m.querySelector("[data-no]").onclick = () => m.remove();
+  m.querySelector("[data-yes]").onclick = () => { m.remove(); onYes(); };
+}
+function askDivergence(tables, onReload, onOverride){
+  const shown = tables.slice(0, 12).join(", ") + (tables.length > 12 ? ` 等 ${tables.length} 项` : "");
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="box"><p>服务器现状已经不是你把存档拉进编辑器时的那份了 —— 有变动的表：
+${esc(shown) || "(无法解析，差异未知)"}
+通常是游戏在你编辑期间又写了一次档。现在覆盖会连那部分进度一起抹掉。</p>
+    <p>建议先点「导出」留好你改的内容，再载入服务器现状重做一遍改动。</p>
+    <button class="act" data-no>取消</button>
+    <button class="act" data-reload>载入服务器现状（放弃当前编辑）</button>
+    <button class="act" data-yes style="border-color:var(--bad);color:var(--bad)">我确认，仍然覆盖</button></div>`;
+  document.body.appendChild(m);
+  m.querySelector("[data-no]").onclick = () => m.remove();
+  m.querySelector("[data-reload]").onclick = () => { m.remove(); onReload(); };
+  m.querySelector("[data-yes]").onclick = () => { m.remove(); onOverride(); };
+}
+
+async function api(path, opt={}) {
+  opt.headers = Object.assign({"Content-Type":"application/json","X-Tool-Token":S.token}, opt.headers||{});
+  const r = await fetch(path, opt);
+  const text = await r.text();
+  let data; try { data = parseJSON(text); } catch(e){ data = { ok:r.ok, raw:text }; }
+  if (!r.ok || data.ok === false) {
+    const error=new Error(data.error || ("HTTP " + r.status));error.status=r.status;error.data=data;
+    if(r.status===401) expireSession();
+    throw error;
+  }
+  return data;
+}
+function expireSession(){
+  S.token="";sessionStorage.removeItem("satool");
+  $("#login").classList.remove("hidden");$("#bar").classList.add("hidden");$("#app").classList.add("hidden");
+  $("#loginMsg").className="msg bad";$("#loginMsg").textContent="登录已失效，请重新输入令牌。当前未保存的编辑仍保留在此页。";
+}
+function currentUserId(){return S.archive?String(S.archive.account.userId):S.targetUserId;}
+function userQuery(uid=currentUserId()){if(!/^[1-9]\d*$/.test(uid)) throw new Error("请先读取目标账号存档");return '?userId='+encodeURIComponent(uid);}
+function validateArchive(archive){
+  if(!archive||archive.format!=="lilypad-export/1"||!archive.account||!isNumeric(archive.account.userId)||!/^[1-9]\d*$/.test(String(archive.account.userId))||!archive.tables||Array.isArray(archive.tables)||typeof archive.tables!=="object") throw new Error("需要完整的 lilypad-export/1 存档 JSON");
+  for(const [name,rows] of Object.entries(archive.tables)) if(!name||name.includes("\0")||!Array.isArray(rows)||rows.some(row=>!row||typeof row!=="object"||Array.isArray(row)||row instanceof RawNumber)) throw new Error("每张存档表必须使用非空、无 NUL 的表名并包含对象数组");
+  return archive;
+}
+function setServerArchive(text){
+  const archive=validateArchive(parseJSON(text));
+  if(typeof archive.editorRevision!=="string"||! /^[a-f0-9]{64}$/.test(archive.editorRevision)) throw new Error("服务器未返回有效存档版本，请检查服务版本");
+  S.archive=archive;S.revision=archive.editorRevision;S.targetUserId=String(archive.account.userId);
+  S.serverNorm=norm(text);S.baseline=encodeJSON(archive);S.dirty.clear();S.saveAdmin=null;S.rawDrafts=Object.create(null);
+  $("#targetUserId").value=S.targetUserId;
+  const account=archive.account||{};
+  $("#who").textContent=`账号 ${S.targetUserId} · ${account.userName||""} · ${archive.stats?archive.stats.rowCount:"?"} 行`;
+}
+function hasEdits(){return !!S.archive&&(encodeJSON(S.archive)!==S.baseline||Object.keys(S.rawDrafts).length>0);}
+
+/* ---------- 登录 ---------- */
+async function doLogin(){
+  $("#loginMsg").className = "msg info"; $("#loginMsg").textContent = "登录中…";
+  try {
+    const target=$("#loginUserId").value.trim();
+    if(target&&!/^[1-9]\d*$/.test(target)) throw new Error("目标账号 ID 必须是正整数");
+    const token=$("#adminToken").value.trim();if(!token) throw new Error("请输入管理令牌");
+    const d = await api("/api/login", { method:"POST", body: encodeJSON({token}) });
+    S.token = d.token; sessionStorage.setItem("satool", d.token);$("#adminToken").value="";
+    showApp();
+    if(hasEdits()){toast("ok","已重新登录，未保存的编辑已保留");return;}
+    if(target) S.targetUserId=target;
+    await pull();
+  } catch(e){ $("#loginMsg").className = "msg bad"; $("#loginMsg").textContent = e.message; }
+}
+function showApp(){
+  if (!S.token) return;
+  $("#login").classList.add("hidden"); $("#bar").classList.remove("hidden"); $("#app").classList.remove("hidden");
+  renderLangOptions(); loadNames();
+}
+$("#doLogin").onclick = doLogin;
+$("#adminToken").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+$("#logout").onclick = () => confirmReload(async()=>{Object.values(S.pending).forEach(clearTimeout);try { await api("/api/logout",{method:"POST"}); } catch(e){}
+  sessionStorage.removeItem("satool"); location.reload(); });
+
+/* ---------- 存档 ---------- */
+async function fetchServerText(uid=currentUserId()){
+  const query=uid?userQuery(uid):"";
+  const r = await fetch("/api/save-editor/export"+query, { headers: { "X-Tool-Token": S.token } });
+  const text=await r.text();
+  if(!r.ok){let data;try{data=parseJSON(text);}catch(e){data={};}const error=new Error(data.error||"HTTP "+r.status);error.status=r.status;if(r.status===401) expireSession();throw error;}
+  return text;
+}
+async function pull(uid){
+  if(S.loading||S.writePending) return;
+  S.loading=true;$("#pull").disabled=$("#targetLoad").disabled=true;
+  try {
+    const text = await fetchServerText(typeof uid==="string"?uid:currentUserId());
+    setServerArchive(text);
+    renderTabs(); render();
+  } catch(e){ toast("bad", "拉取失败：" + e.message); }
+  finally{S.loading=false;$("#pull").disabled=$("#targetLoad").disabled=false;}
+}
+function confirmReload(action){if(hasEdits()) askConfirm("重新读取会替换页面上未保存的编辑。继续？",action);else action();}
+$("#pull").onclick = ()=>confirmReload(()=>pull());
+$("#targetLoad").onclick=()=>{const uid=$("#targetUserId").value.trim();if(!/^[1-9]\d*$/.test(uid)){toast("bad","目标账号 ID 必须是正整数");return;}confirmReload(()=>pull(uid));};
+$("#save").onclick = save;
+function downloadArchive(text, tag){
+  const b = new Blob([text], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b);
+  a.download = `lilypad-export-${S.archive.account.userId}-${Date.now()}${tag ? "-" + tag : ""}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("#dump").onclick = () => {if(S.archive)downloadArchive(encodeJSON(S.archive, null, 1), "");};
+$("#loadFile").onclick=()=>{$("#archiveFile").value="";$("#archiveFile").click();};
+$("#archiveFile").onchange=async()=>{
+  try{
+    const file=$("#archiveFile").files[0];if(!file)return;
+    if(!S.archive)throw new Error("先读取当前手机存档再载入文件");
+    if(file.size>64*1024*1024)throw new Error("存档文件超过 64 MB");
+    const archive=validateArchive(parseJSON(await file.text()));
+    if(String(archive.account.userId)!==currentUserId())throw new Error("文件账号与当前目标账号不同，已拒绝载入");
+    askConfirm(`把 ${file.name} 载入编辑器？这会替换页面上的编辑；服务器存档要点「保存并覆盖存档」才会改变。`,()=>{S.archive=archive;S.rawDrafts=Object.create(null);S.dirty=new Set(["JSON载入"]);renderTabs();render();toast("ok","已载入文件，尚未写回服务器");});
+  }catch(e){toast("bad","载入 JSON 失败："+e.message);}
+};
+
+async function save(){
+  if(!S.archive||S.loading||S.writePending)return;
+  if(Object.keys(S.rawDrafts).length){toast("bad","原始 JSON 还有未应用的编辑，请先点「应用到此表」");return;}
+  if(document.querySelector("input:invalid")){toast("bad","请修正标记为无效的输入");return;}
+  if(!S.revision){toast("bad","请先重新拉取存档以确认当前版本");return;}
+  const cur = encodeJSON(S.archive);
+  if (cur === S.baseline) { toast("", "没有改动"); return; }
+  const btn = $("#save"), label = btn.textContent;
+  btn.disabled = true; btn.textContent = "比对服务器…";
+  let live;
+  try { live = await fetchServerText(); }
+  catch(e){ toast("bad", "写回前取不到服务器现状，已中止：" + e.message); btn.disabled = false; btn.textContent = label; return; }
+  btn.disabled = false; btn.textContent = label;
+  const liveNorm = norm(live);
+  if (liveNorm && liveNorm !== S.serverNorm) {
+    askDivergence(changedTables(S.serverNorm, liveNorm),
+      () => {
+        downloadArchive(cur, "未保存的编辑");
+        setServerArchive(live);
+        renderTabs(); render();
+        toast("", "你的编辑已导出成文件留底；编辑器里现在是服务器现状，请重做改动再写回");
+      },
+      () => doSave(cur,true));
+    return;
+  }
+  askConfirm(`即将覆盖账号 ${currentUserId()} 的完整存档。\n改动表：${[...S.dirty].join(", ") || "无"}\n\n写回前会自动备份，在线游戏会话会失效，需要重新登录。`, () => doSave(cur,false),"确认覆盖");
+}
+
+function changedTables(oldNorm, newNorm){
+  let a, b;
+  try { a = parseJSON(oldNorm); b = parseJSON(newNorm); } catch(e){ return []; }
+  const ta = a.tables || {}, tb = b.tables || {}, out = [];
+  new Set([...Object.keys(ta), ...Object.keys(tb)]).forEach(k => {
+    if (encodeJSON(ta[k]) !== encodeJSON(tb[k])) out.push(k);
+  });
+  // hashes 是各表内容的派生校验值，和表名一起报出来只是噪音
+  Object.keys(a).forEach(k => {
+    if (k !== "tables" && k !== "hashes" && encodeJSON(a[k]) !== encodeJSON(b[k])) out.push(k);
+  });
+  return out.length ? out : ["(表内容没变，但服务器状态确实被写过)"];
+}
+
+async function doSave(cur,force=false){
+  if(S.writePending)return;
+  const before = Object.keys(S.archive.tables).length;
+  const btn = $("#save");S.writePending=true; btn.disabled = true; btn.textContent = "写回中…";
+  try {
+    const d = await api("/api/save-editor/import"+userQuery(), { method:"POST", body:encodeJSON({archive:parseJSON(cur),revision:S.revision,withGems:$("#withGems").checked,force}) });
+    S.baseline = cur; S.dirty.clear();
+    // 分歧基准要用服务器写回后的形态，否则下次保存会把自己的改动误判成别人写的
+    let refreshOK=true;
+    try { setServerArchive(await fetchServerText()); } catch(e){ refreshOK=false;S.revision="";toast("bad","写回成功，但读取新版本失败；请重新拉取存档后再编辑"); }
+    if (Object.keys(S.archive.tables).length !== before) console.warn("表数量变化", before, "→", Object.keys(S.archive.tables).length);
+    if(refreshOK){renderTabs();render();}
+    msg("ok", `${d.message || "已写回"}\n备份：${d.backup||"已创建"}\n在线游戏需要重新登录以读取修改后的存档。`);
+  } catch(e){
+    clearMsgs(); msg("bad", "写回失败：" + e.message);
+    if(e.status===409&&!force) askDivergence(["服务器存档版本已变化"],()=>confirmReload(()=>pull()),()=>doSave(cur,true));
+  } finally { S.writePending=false;btn.disabled = false; btn.textContent = "保存并覆盖存档"; }
+}
+
+/* ---------- master ---------- */
+async function loadMaster(file){
+  if (S.master[file]) return S.master[file];
+  const r = await fetch("/api/save-editor/master/" + encodeURIComponent(file), {headers:{"X-Tool-Token":S.token}});
+  if (!r.ok) throw new Error(`${file} 载入失败 (${r.status})`);
+  const j = parseJSON(await r.text());
+  const map = new Map();
+  (j.items || []).forEach(it => map.set(String(it.id), it));
+  S.master[file] = { map, list: j.items || [] };
+  return S.master[file];
+}
+function itemJa(view, it){
+  if (!it) return "";
+  if (it.firstName || it.lastName) return `${it.lastName||""}${it.middleName||""}${it.firstName||""}`.trim();
+  return it.name || it.label || "";
+}
+function nameOf(view, row){
+  const m = S.master[view.master];
+  if (!m) return "";
+  return itemJa(view, m.map.get(String(row[view.key])));
+}
+function itemOf(view, id){ const m = S.master[view.master]; return m ? m.map.get(String(id)) : null; }
+
+/* ---------- 名称显示语言 + 本地词典（词典只写本机文件，不进存档） ---------- */
+const LANG_BASE = [ { id:"ja", label:"日本語（master）" }, { id:"en", label:"English（内部 label）" } ];
+const DICT_LABEL = { zh:"中文" };
+function isDictLang(l){ return l !== "ja" && l !== "en"; }
+function dictIds(lang){ return Object.keys(S.dicts[lang] || {}); }
+function dictVal(lang, id){ return (S.dicts[lang] || {})[String(id)] || ""; }
+function langOptions(){
+  const extra = [...new Set(["zh", ...S.dictFiles])].map(l => ({ id:l, label:`${DICT_LABEL[l]||l}（本地词典）` }));
+  return LANG_BASE.concat(extra);
+}
+function itemShown(view, it, id){
+  const ja = itemJa(view, it);
+  if (S.lang === "en") return (it && it.label) || ja;
+  if (isDictLang(S.lang)) return dictVal(S.lang, id) || ja;
+  return ja;
+}
+function rowShown(view, row){ return itemShown(view, itemOf(view, row[view.key]), row[view.key]); }
+function rowHaystack(view, row){
+  const it = itemOf(view, row[view.key]);
+  return [nameOf(view,row), it && it.label, it && it.text, dictVal("zh", row[view.key])]
+    .filter(Boolean).join(" ").toLowerCase();
+}
+function renderLangOptions(){
+  const sel = $("#lang"); if (!sel) return;
+  sel.innerHTML = langOptions().map(o => `<option value="${o.id}" ${o.id===S.lang?"selected":""}>${esc(o.label)}</option>`).join("");
+  sel.onchange = () => { S.lang = sel.value; localStorage.setItem("seraphSaveLang", S.lang); render(); };
+}
+async function loadNames(){
+  let d; try { d = await api("/api/save-editor/names"); } catch(e){ return; }
+  S.dictFiles = Object.keys(d.files || {});
+  S.dictFiles.forEach(l => { try { S.dicts[l] = parseJSON(d.files[l]); } catch(e){ S.dicts[l] = {}; } });
+  if (!langOptions().some(o => o.id === S.lang)) S.lang = "ja";
+  renderLangOptions();
+  if (S.archive) render();   // 词典到位后重画一次，否则首屏名称还是日文
+}
+function setDictState(text, kind){
+  const el = $("#dictState"); if (!el) return;
+  el.textContent = text; el.className = "cnt" + (kind ? " " + kind : "");
+}
+function queueDictSave(){
+  const lang=S.lang;clearTimeout(S.pending[lang]);
+  const entries=encodeJSON(S.dicts[lang]||{}),n=Object.keys(S.dicts[lang]||{}).length;
+  setDictState("词典保存中…", "");
+  S.pending[lang] = setTimeout(async () => {
+    try {
+      await api("/api/save-editor/names", { method:"POST", body: encodeJSON({ lang, json:entries }) });
+      if(S.lang===lang)setDictState(`${DICT_LABEL[lang]||lang}词典已保存 ${n} 条`, "ok");
+    } catch(e){if(S.lang===lang) setDictState("词典保存失败：" + e.message, "bad");else toast("bad",`${lang} 词典保存失败：${e.message}`);}
+    finally{delete S.pending[lang];}
+  }, 700);
+}
+
+/* ---------- 渲染 ---------- */
+function renderTabs(){
+  $("#tabs").innerHTML = VIEWS.filter(v => !v.table || (S.archive.tables && S.archive.tables[v.table]))
+    .map(v => `<button data-t="${v.id}" class="${v.id===S.tab?"on":""}">${v.label}<span class="b">${S.dirty.has(v.table||v.id)?"•":""}</span></button>`)
+    .join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderTabs(); render(); });
+}
+
+function touch(table){ S.dirty.add(table); }
+
+function cellInput(row, field, table, idx){
+  const v = row[field];
+  if (v === undefined) return `<span class="tag">—</span>`;
+  if (typeof v === "boolean") return `<input type="checkbox" ${v?"checked":""} data-t="${table}" data-i="${idx}" data-f="${esc(field)}" class="cf">`;
+  if (isNumeric(v))  return `<input type="text" inputmode="decimal" value="${esc(String(v))}" data-t="${table}" data-i="${idx}" data-f="${esc(field)}" class="cf">`;
+  if (typeof v === "string")  return `<input type="text" value="${esc(v)}" data-t="${table}" data-i="${idx}" data-f="${esc(field)}" class="cf">`;
+  return `<span class="tag">${esc(encodeJSON(v))}</span>`;
+}
+
+function renderTable(view){
+  const rows = S.archive.tables[view.table] || [];
+  const dictMode = isDictLang(S.lang);
+  const dictName = DICT_LABEL[S.lang] || S.lang;
+  const fields = [];
+  rows.forEach(r => Object.keys(r).forEach(k => { if (!fields.includes(k)) fields.push(k); }));
+  const head = `<th>ID</th><th>名称</th>` + (dictMode ? `<th>${esc(dictName)}名（存本机，不进存档）</th>` : "")
+    + fields.filter(f => f !== view.key).map(f => `<th>${esc(f.replace(/^_/,""))}</th>`).join("") + `<th></th>`;
+  const body = rows.map((r, i) => `<tr>
+      <td class="n">${esc(r[view.key] !== undefined ? r[view.key] : "-")}</td>
+      <td class="nm">${esc(rowShown(view, r)) || '<span class="tag">未知</span>'}</td>
+      ${dictMode ? `<td><input type="text" class="dn" data-did="${esc(r[view.key])}" value="${esc(dictVal(S.lang, r[view.key]))}" placeholder="填${esc(dictName)}"></td>` : ""}
+      ${fields.filter(f => f !== view.key).map(f => `<td>${cellInput(r, f, view.table, i)}</td>`).join("")}
+      <td><button class="row-del" data-del="${view.table}:${i}" title="删除此行">×</button></td>
+    </tr>`).join("");
+  return `<div class="bar">
+      <input type="search" id="filter" placeholder="按 ID / 各语言名称筛选">
+      <span class="cnt">${rows.length} 行</span><span class="sp"></span>
+      <input type="number" id="addId" placeholder="ID">
+      <input type="number" id="addNum" value="1" style="width:70px">
+      <button class="act" id="addExact">按 ID 添加</button>
+      <button class="act" id="openSearch">搜索添加…</button>
+    </div>
+    <div class="scroll"><table style="width:auto"><thead><tr>${head}</tr></thead><tbody id="tbody">${body}</tbody></table></div>
+    <p class="hint">字段带下划线的是服务端存档列名。改完点右上「保存并覆盖存档」。
+      ${dictMode ? `<span id="dictState" class="cnt">${esc(dictName)}词典已有 ${dictIds(S.lang).length} 条</span>` : ""}</p>`;
+}
+
+function renderOverview(){
+  const a = S.archive.account || {};
+  const ex = (S.archive.extras && S.archive.extras.paymentBalance) || {};
+  const free = ex.balance_free_gem || 0, paid = ex.balance_charge_gem || 0;
+  return `<div class="grid">
+    <div class="card"><h3>钻石（平台钱包）</h3>
+      <div class="kv"><label>免费钻石</label><input type="number" id="gemFree" value="${esc(free)}"></div>
+      <div class="kv"><label>有偿钻石</label><input type="number" id="gemPaid" value="${esc(paid)}"></div>
+      <div class="kv"><label>合计</label><b id="gemTotal">${esc(String(integerSum(free,paid)))}</b></div>
+      <p class="hint">钻石不在游戏表里，属于门户钱包。写回时勾选「连同钻石一起写回」。</p></div>
+    <div class="card"><h3>账号</h3>
+      <div class="kv"><label>userId</label><b>${esc(a.userId)}</b></div>
+      <div class="kv"><label>昵称</label><input type="text" id="accName" value="${esc(a.userName||"")}"></div>
+      <div class="kv"><label>等级 rank</label><input type="number" id="accRank" value="${esc(a.rank||1)}"></div>
+      <div class="kv"><label>客户端版本</label><b>${esc(a.bundleVersion||"")}</b></div>
+      <div class="kv"><label>注册时间</label><b>${a.registeredAt ? new Date(a.registeredAt*1000).toLocaleString() : "-"}</b></div></div>
+    <div class="card"><h3>存档概况</h3>
+      ${(S.archive.stats ? Object.keys(S.archive.stats).map(k=>`<div class="kv"><label>${esc(k)}</label><b>${esc(S.archive.stats[k])}</b></div>`).join("") : "")}
+      <div class="kv"><label>format</label><b>${esc(S.archive.format)}</b></div></div>
+    <div class="card"><h3>名称显示</h3>
+      <div class="kv"><label>当前语言</label><b>${esc((langOptions().find(o => o.id === S.lang) || { label:S.lang }).label)}</b></div>
+      ${Object.keys(S.dicts).map(l => `<div class="kv"><label>${esc(DICT_LABEL[l]||l)}词典</label><b>${dictIds(l).length} 条</b></div>`).join("") || '<p class="hint">还没有本机词典。</p>'}
+      <p class="hint">顶部「名称语言」可切 日本語 / English（内部 label）/ 本地词典。词典写在 手机实例的独立名称词典目录，不进存档。</p></div>
+  </div>`;
+}
+
+function renderRaw(){
+  const keys = Object.keys(S.archive.tables);
+  if (!Object.hasOwn(S.archive.tables,S.rawPick)) S.rawPick = keys[0];
+  const rows = S.archive.tables[S.rawPick] || [];
+  return `<div class="bar"><label style="color:var(--dim)">表</label>
+      <select id="rawPick">${keys.map(k => `<option value="${esc(k)}" ${k===S.rawPick?"selected":""}>${esc(k)}</option>`).join("")}</select>
+      <span class="cnt">${rows.length} 行</span><span class="sp"></span>
+      <button class="act" id="rawAdd">添加一行 (JSON)</button>
+      <button class="act" id="rawDrop">清空此表</button></div>
+    <textarea id="rawJson" spellcheck="false">${esc(Object.hasOwn(S.rawDrafts,S.rawPick)?S.rawDrafts[S.rawPick]:encodeJSON(rows, null, 1))}</textarea>
+    <p class="hint">直接改这张表的原始 JSON 数组；「保存」时这里的内容会覆盖对应表。改完先点「应用」再保存。</p>
+    <div class="bar" style="margin-top:10px"><button class="act" id="rawApply">应用到此表</button>
+      <span id="rawErr" style="color:var(--bad)"></span></div>`;
+}
+
+function render(){
+  if (!S.archive) return;
+  const generation=++S.renderGeneration;
+  clearMsgs();
+  const v = VIEWS.find(x => x.id === S.tab)||VIEWS[0];
+  if (v.id === "overview") { $("#pane").innerHTML = renderOverview(); bindOverview(); }
+  else if (v.id === "backups") { renderBackups(generation); }
+  else if (v.id === "saveadmin") { renderSaveAdmin(generation); }
+  else if (v.id === "raw") { $("#pane").innerHTML = renderRaw(); bindRaw(); }
+  else {
+    $("#pane").innerHTML = `<div class="msg info">载入 master data…</div>`;
+    loadMaster(v.master).then(() => {if(generation!==S.renderGeneration)return; $("#pane").innerHTML = renderTable(v); bindTable(v); })
+      .catch(e => {if(generation!==S.renderGeneration)return; $("#pane").innerHTML = `<div class="msg bad">master data 载入失败：${esc(e.message)}（名称列会显示「未知」）</div>` + renderTable(v); bindTable(v); });
+  }
+}
+
+function bindOverview(){
+  const upd = () => {
+    try{
+      const f=numericInput($("#gemFree").value),p=numericInput($("#gemPaid").value);
+      if(!/^\d+$/.test(String(f))||!/^\d+$/.test(String(p)))throw new Error("钻石必须是非负整数");
+      const total=integerSum(f,p);$("#gemTotal").textContent=String(total);
+      const ex=S.archive.extras.paymentBalance;
+      ex.balance_free_gem=f;ex.balance_charge_gem=p;ex.balance_total_gem=total;
+      $("#gemFree").setCustomValidity("");$("#gemPaid").setCustomValidity("");S.dirty.add("extras.paymentBalance");renderTabs();
+    }catch(e){$("#gemFree").setCustomValidity(e.message);$("#gemPaid").setCustomValidity(e.message);$("#gemTotal").textContent=e.message;}
+  };
+  if (S.archive.extras&&S.archive.extras.paymentBalance) { $("#gemFree").oninput = upd; $("#gemPaid").oninput = upd; }
+  else { $("#gemFree").disabled = $("#gemPaid").disabled = true; }
+  const profile=(S.archive.tables.user_profile||[])[0];
+  if(!profile){$("#accName").disabled=$("#accRank").disabled=true;return;}
+  $("#accName").oninput = () => { profile._userName=S.archive.account.userName=$("#accName").value; touch("user_profile");renderTabs(); };
+  $("#accRank").oninput = () => {try{profile._rank=S.archive.account.rank=safeInteger($("#accRank").value,"Rank",1);$("#accRank").setCustomValidity("");touch("user_profile");renderTabs();}catch(e){$("#accRank").setCustomValidity(e.message);} };
+}
+
+function bindPaneOnce(){
+  if (S.paneBound) return;
+  S.paneBound = true;
+  $("#pane").addEventListener("change", e => {
+    const cf = e.target.closest(".cf");
+    if (cf) {
+      const view = VIEWS.find(v => v.table === cf.dataset.t); if (!view) return;
+      const row = (S.archive.tables[view.table] || [])[+cf.dataset.i]; if (!row) return;
+      const f = cf.dataset.f;
+      try{row[f] = cf.type === "checkbox" ? cf.checked : (isNumeric(row[f]) ? numericInput(cf.value) : cf.value);cf.setCustomValidity("");touch(view.table);renderTabs();}
+      catch(e){cf.setCustomValidity(e.message);toast("bad",e.message);}
+      return;
+    }
+    const dn = e.target.closest(".dn"); if (!dn) return;
+    const id = String(dn.dataset.did), text = dn.value.trim();
+    const map = S.dicts[S.lang] || (S.dicts[S.lang] = {});
+    if (text) map[id] = text; else delete map[id];
+    const view = VIEWS.find(v => v.id === S.tab);
+    const nm = dn.closest("tr") && dn.closest("tr").querySelector(".nm");
+    if (nm && view) {
+      const shown = itemShown(view, itemOf(view, id), id);
+      nm.innerHTML = shown ? esc(shown) : '<span class="tag">未知</span>';
+    }
+    if (!S.dictFiles.includes(S.lang)) S.dictFiles.push(S.lang);
+    queueDictSave();
+  });
+  $("#pane").addEventListener("click", e => {
+    const d = e.target.closest("[data-del]"); if (!d) return;
+    const [t, i] = d.dataset.del.split(":");
+    const view = VIEWS.find(v => v.table === t); if (!view) return;
+    const rows = S.archive.tables[t] || []; const row = rows[+i]; if (!row) return;
+    askConfirm(`删除第 ${i} 行（${row[view.key]} ${rowShown(view, row)}）？保存后该行才会真正消失。`, () => {
+      rows.splice(+i, 1); touch(t); render();
+    });
+  });
+}
+
+function bindTable(view){
+  bindPaneOnce();
+  const rows = S.archive.tables[view.table] || [];
+  $("#filter").oninput = () => {
+    const q = $("#filter").value.trim().toLowerCase();
+    $("#tbody").querySelectorAll("tr").forEach((tr, i) => {
+      const r = rows[i];
+      const hit = !q || String(r[view.key]).includes(q) || rowHaystack(view, r).includes(q);
+      tr.style.display = hit ? "" : "none";
+    });
+  };
+  $("#addExact").onclick = async () => {
+    try{const id=safeInteger($("#addId").value,"ID",1),num=safeInteger($("#addNum").value,"数量",1);await addRow(view,id,{_num:num,_totalNum:num});}
+    catch(e){toast("bad",e.message);}
+  };
+  $("#openSearch").onclick = () => openSearch(view);
+}
+
+async function addRow(view, id, defaults){
+  await loadMaster(view.master).catch(() => null);
+  const rows = S.archive.tables[view.table];
+  const key = view.key;
+  let row = rows.find(r => String(r[key]) === String(id));
+  if (row) {
+    Object.entries(defaults).forEach(([k,v]) => { if (isNumeric(row[k])) row[k] = integerSum(row[k],v); });
+  } else {
+    row = Object.assign({ [key]: id }, defaults);
+    if (key === "_id" && view.table === "user_item") Object.assign(row, { _isAlreadyPossessed:false, _isLocked:false, _reservedNum:0 });
+    rows.push(row);
+  }
+  touch(view.table); render();
+}
+
+function openSearch(view){
+  $("#pane").insertAdjacentHTML("afterbegin", `<div class="card" style="margin-bottom:14px">
+    <h3>从 master data 搜索 — ${view.label}</h3>
+    <div class="bar"><input type="search" id="q" placeholder="名称 / label / ID" autofocus>
+      <select id="qcat" style="max-width:340px"><option value="">全部类别</option></select>
+      <input type="number" id="qnum" value="1" style="width:80px"><span class="cnt" id="qhint">载入 master…</span></div>
+    <div id="qres" style="max-height:340px;overflow:auto"></div></div>`);
+  const box = $("#qres"), hint = $("#qhint");
+  loadMaster(view.master).then(m => {
+    hint.textContent = `${m.list.length} 条可选`;
+    const cats = new Map();
+    m.list.forEach(it => {
+      if (it.category === undefined || it.category === null) return;
+      const e = cats.get(it.category) || { n: 0, s: null };
+      e.n++; if (!e.s && it.name) e.s = it.name; cats.set(it.category, e);
+    });
+    const sel = $("#qcat"); if (!sel) return;
+    if (!cats.size) { sel.style.display = "none"; return; }
+    sel.style.display = "";
+    sel.innerHTML = `<option value="">全部类别（${m.list.length}）</option>` +
+      [...cats.entries()].sort((a, b) => b[1].n - a[1].n)
+        .map(([c, e]) => `<option value="${esc(c)}">类别 ${esc(c)}（${e.n} 条）${e.s ? "　如:" + esc(e.s) : ""}</option>`).join("");
+  }).catch(e => hint.textContent = e.message);
+  const draw = () => {
+    const q = $("#q").value.trim().toLowerCase();
+    const qc = $("#qcat") ? $("#qcat").value : "";
+    const m = S.master[view.master]; if (!m) return;
+    const dictMode = isDictLang(S.lang);
+    let hits = m.list.filter(it => {
+      if (qc && String(it.category) !== qc) return false;
+      if (!q) return true;
+      if (String(it.id) === q) return true;
+      const nm = [itemJa(view, it), it.label, it.text, dictVal("zh", it.id)].filter(Boolean).join(" ");
+      return nm.toLowerCase().includes(q);
+    }).slice(0, 120);
+    hint.textContent = `命中 ${hits.length}${hits.length===120?"（截断）":""}`;
+    box.innerHTML = `<table><tbody>` + hits.map(it => `<tr><td class="n">${esc(it.id)}</td>
+      <td class="nm">${esc(itemShown(view, it, it.id))}</td>
+      <td>${it.rarity !== undefined ? `<span class="tag">★${esc(it.rarity)}</span>` : ""}</td>
+      ${dictMode ? `<td><input type="text" class="dn" data-did="${esc(it.id)}" value="${esc(dictVal(S.lang, it.id))}" placeholder="填${esc(DICT_LABEL[S.lang]||S.lang)}"></td>` : ""}
+      <td style="text-align:right"><button class="act" data-add="${esc(it.id)}">+ ${esc(it.label||"")}</button></td></tr>`).join("") + `</tbody></table>`;
+    box.querySelectorAll("[data-add]").forEach(b => b.onclick = async () => {
+      try{const id=numericInput(b.dataset.add),num=safeInteger($("#qnum").value,"数量",1);if(!/^[1-9]\d*$/.test(String(id)))throw new Error("ID 必须是正整数");await addRow(view,id,{_num:num,_totalNum:num});}
+      catch(e){toast("bad",e.message);}
+    });
+  };
+  $("#q").oninput = draw; if ($("#qcat")) $("#qcat").onchange = draw; draw();
+}
+
+function bindRaw(){
+  $("#rawJson").oninput=()=>{S.rawDrafts[S.rawPick]=$("#rawJson").value;};
+  $("#rawPick").onchange = () => { S.rawPick = $("#rawPick").value; render(); };
+  $("#rawApply").onclick = () => {
+    try {
+      const v = parseJSON($("#rawJson").value);
+      if (!Array.isArray(v)) throw new Error("必须是数组");
+      if(v.some(row=>!row||typeof row!=="object"||Array.isArray(row)||row instanceof RawNumber))throw new Error("每一行必须是 JSON 对象");
+      S.archive.tables[S.rawPick] = v;delete S.rawDrafts[S.rawPick]; touch(S.rawPick); $("#rawErr").textContent = "已应用到编辑器，尚未写回服务器";
+      renderTabs();
+    } catch(e){ $("#rawErr").textContent = "JSON 有误：" + e.message; }
+  };
+  $("#rawDrop").onclick = () => { askConfirm(`清空表 ${S.rawPick} 的所有行？（保留表本身，保存后生效）`, () => {
+    S.archive.tables[S.rawPick] = [];delete S.rawDrafts[S.rawPick]; touch(S.rawPick); render(); }); };
+  $("#rawAdd").onclick = () => {
+    if(Object.hasOwn(S.rawDrafts,S.rawPick)){toast("bad","请先应用此表的 JSON 编辑");return;}
+    S.archive.tables[S.rawPick].push({});
+    touch(S.rawPick); render();
+    toast("", "已在 JSON 末尾追加空对象，填好字段后点「应用到此表」");
+  };
+}
+
+/* ---------- 备份 ---------- */
+async function renderBackups(generation=++S.renderGeneration){
+  $("#pane").innerHTML = `<div class="msg info">读取备份列表…</div>`;
+  try {
+    const d = await api("/api/save-editor/backups"+userQuery());
+    if(generation!==S.renderGeneration)return;
+    if (!d.items.length) {
+      $("#pane").innerHTML = `<div class="msg info">还没有备份。每次「重新拉取存档」和「保存并覆盖存档」都会自动留档。<br>目录：${esc(d.dir)}</div>`;
+      return;
+    }
+    $("#pane").innerHTML = `<div class="msg info">备份目录 <code>${esc(d.dir)}</code>，最多保留 ${d.kept} 份。<br>
+      before = 被覆盖掉的现状 · written = 已写入的内容 · server = 每次拉取的快照。<br>
+      「载入」只是装进编辑器，点「保存并覆盖存档」才真正回滚（回滚前又会先存一份 before）。</div>
+      <div class="scroll"><table style="width:auto"><thead><tr><th>文件</th><th>时间</th><th>大小</th><th></th></tr></thead><tbody>` +
+      d.items.map(it => `<tr><td class="n">${esc(it.name)}</td><td>${esc(it.mtime)}</td><td class="n">${(it.size/1024).toFixed(0)} KB</td>
+        <td style="text-align:right"><button class="act" data-load="${esc(it.name)}">载入</button></td></tr>`).join("") +
+      `</tbody></table></div>`;
+    $("#pane").querySelectorAll("[data-load]").forEach(b => b.onclick = () => loadBackup(b.dataset.load));
+  } catch(e){if(generation===S.renderGeneration) $("#pane").innerHTML = `<div class="msg bad">读取备份失败：${esc(e.message)}</div>`; }
+}
+
+async function loadBackup(name){
+  try {
+    const r = await fetch("/api/save-editor/backup/" + encodeURIComponent(name)+userQuery(),{headers:{"X-Tool-Token":S.token}});
+    if (!r.ok) throw new Error((await r.text()) || ("HTTP " + r.status));
+    const obj = validateArchive(parseJSON(await r.text()));
+    if(String(obj.account.userId)!==currentUserId())throw new Error("备份与当前目标账号不一致");
+    askConfirm(`把备份 ${name} 装进编辑器？页面上未保存的改动会被替换。\n确认后再点「保存并覆盖存档」才会真正写回服务器。`, () => {
+      S.archive = obj; S.dirty = new Set(["备份载入"]);S.rawDrafts=Object.create(null);
+      renderTabs(); render(); toast("ok", `已载入 ${name} —— 点「保存并覆盖存档」完成回滚`);
+    });
+  } catch(e){ toast("bad", "载入备份失败：" + e.message); }
+}
+
+/* ---------- 启动 ---------- */
+(async function(){
+  if (S.token) { showApp(); await pull(); }
+})();
+
+/* ---------- rank/主线（服务端修改入口，改前自动备份） ---------- */
+async function renderSaveAdmin(generation=++S.renderGeneration){
+  $("#pane").innerHTML = '<div class="msg info">读取存档状态…</div>';
+  try{
+    const j = await api("/api/save-editor/state"+userQuery());
+    if(generation!==S.renderGeneration)return;
+    S.saveAdmin = j;
+    const ls = Array.isArray(j.latestStory) ? j.latestStory : [];
+    const chIdx = {}; (j.chapterIndex||[]).forEach(c => chIdx[c.id] = c);
+    const stIdx = {}; (j.storyIndex||[]).forEach(s => stIdx[s.id] = s);
+    const storyName = id => { const s = stIdx[id]; return s ? (s.label+"（"+(s.desc||"")+"）") : ("ID "+id); };
+    const chapName = id => { const c = chIdx[id]; return c ? (c.label+" "+(c.title||"")) : ("ID "+id); };
+    const opts = (j.storyIndex||[]).slice().sort((a,b)=>a.id-b.id).map(s =>
+      `<option value="${s.id}" ${s.id===j.clearedMainStoryId?"selected":""}>${esc(s.label)}　${esc(s.desc||"")}</option>`).join("");
+    const curName = storyName(j.clearedMainStoryId);
+    const chapCat = c => c===0 ? "主线" : (c===1 ? "活动剧情" : (c===2 ? "镇压战" : "其他"));
+    const catIdx = {}; (j.chapterIndex||[]).forEach(c => { catIdx[c.id] = c; });
+    const rows = ls.map(r => {
+      const cn = chapName(r._chapter);
+      const cat = catIdx[r._chapter] ? catIdx[r._chapter].category : undefined;
+      const tag = cat === undefined ? "" : `<span class="tag">${chapCat(cat)}</span> `;
+      return `<tr><td class="mono">${r._chapter}</td><td>${tag}${esc(cn)}</td><td>${r._isClear?"✅":"—"}</td><td>${r._isClear?"":`<input type="checkbox" class="saCh" data-c="${r._chapter}">`}</td></tr>`;
+    }).join("");
+    const lsCats = ls.map(r => catIdx[r._chapter] ? catIdx[r._chapter].category : -1);
+    const hasCat = c => lsCats.includes(c);
+    $("#pane").innerHTML = `
+      <div class="bar"><label>当前目标账号 <input id="saUid" value="${esc(currentUserId())}" style="width:170px" readonly></label>
+      <button class="act" id="saLoad">读取</button></div>
+      <div class="bar"><label>Rank <input id="saRank" value="${j.rank ?? ""}" style="width:100px"></label></div>
+      <div class="bar"><label>主线通关标志 <select id="saStory" style="max-width:560px">${opts}</select></label>
+      <span class="sub">当前：${esc(curName)}</span></div>
+      <div class="bar"><label><input type="checkbox" id="saSync" checked style="width:auto"> 同步剧情推进位置（选中的话数成为日流程续玩点，通关标志自动跟上）</label></div>
+      <div class="bar sub">覆盖范围：主线章节（MC，用上方下拉管理）· 活动剧情章节（AC${hasCat(1)?"，含未通关项":""}）· 镇压战章节（DC${hasCat(2)?"，含未通关项":""}）—— 勾选即标记为已通关</div>
+      <div class="scroll"><table><thead><tr><th>章节ID</th><th>章节</th><th>已通关</th><th>置为已通关</th></tr></thead><tbody>${rows||"<tr><td colspan=4 class=\"sub\">空</td></tr>"}</tbody></table></div>
+      <div class="bar"><b>六维</b><span class="sub">（活动/剧情 两组：魅力 Charisma · 疯狂 Crazy · 心 Heart · 温柔 Kind · 精神 Mental · 自然 Natural，0-999）</span></div>
+      <div class="bar" id="saSix"></div>
+      <div class="bar"><b>记忆剧情</b><span class="sub">（MasterMemoryStory 全量；新完成剧情的奖励送入游戏礼物箱，需在游戏领取）</span></div>
+      <div id="saMem"></div>
+      <div class="bar"><b>徽章达成度</b><span class="sub" id="saBadgeSum"></span><span class="sub">（MasterTitleBadgeGroup 全量分组进度；未满组排在前面）</span></div>
+      <div id="saBadge" style="max-height:320px;overflow-y:auto"></div>
+      <div class="bar" style="margin-top:8px"><button class="act" id="saHMB" style="border-color:var(--acc)">异时层通关徽章全部完成</button></div>
+      <div class="bar" style="margin-top:8px"><button class="act" id="saBulk" style="border-color:var(--acc)">一键全部完成（记忆剧情 + 全任务通关 + 噪声拉满 + 羁绊拉满 + 画廊CG全收集 + 大师技能计数条件）</button></div>
+      <div class="bar" style="margin-top:8px"><button class="act" id="saApply" style="border-color:var(--acc)">修改（自动备份当前存档）</button>
+      <span class="sub">rank/主线标志只允许上调（下拉选择目标话数）；章节只允许置为已通关；修改前自动写入完整存档备份（可在「备份」页整档回滚）。</span></div>`;
+    const sixDefs = [
+      ["_activityCharisma","活动·魅力"],["_activityCrazy","活动·疯狂"],["_activityHeart","活动·心"],
+      ["_activityKind","活动·温柔"],["_activityMental","活动·精神"],["_activityNatural","活动·自然"],
+      ["_novelCharisma","剧情·魅力"],["_novelCrazy","剧情·疯狂"],["_novelHeart","剧情·心"],
+      ["_novelKind","剧情·温柔"],["_novelMental","剧情·精神"],["_novelNatural","剧情·自然"]
+    ];
+    const ss = (j.sixSense && j.sixSense[0]) || {};
+    $("#saSix").innerHTML = sixDefs.map(([k,zh]) =>
+      `<label>${zh} <input class="saSix" data-k="${k}" value="${ss[k] ?? 0}" style="width:80px"></label>`).join("");
+    const memAcq = {}; ((j.memoryStory) || []).forEach(r => { memAcq[r._masterMemoryStoryId] = !!r._acquired; });
+    const byChar = {}; (j.memoryStoryIndex || []).forEach(m => {
+      (byChar[m.character] = byChar[m.character] || []).push(m);
+    });
+    const memHtml = Object.keys(byChar).sort().map(ch => {
+      const items = byChar[ch].slice().sort((a, b) => a.id - b.id).map(m => {
+        const done = memAcq[m.id];
+        return `<label style="display:inline-flex;gap:4px;margin:2px 10px 2px 0">${done ? "✅" : `<input type="checkbox" class="saMem" data-id="${m.id}">`} <span class="mono" title="${esc(m.label)}">${esc(m.name)}</span></label>`;
+      }).join("");
+      return `<div class="bar"><b class="mono">${esc(ch)}</b></div><div class="bar" style="flex-wrap:wrap">${items}</div>`;
+    }).join("");
+    $("#saMem").innerHTML = memHtml || '<div class="sub">无 MasterMemoryStory 数据</div>';
+    const acq = {}; ((j.titleBadge) || []).forEach(r => { acq[r._masterTitleBadgeId] = true; });
+    let totAcq = 0, totAll = 0;
+    const groups = (j.badgeGroups || []).map(g => {
+      totAcq += g.acquired; totAll += g.total;
+      return g;
+    }).sort((a, b) => (a.acquired / a.total) - (b.acquired / b.total) || (b.total - a.total));
+    $("#saBadgeSum").textContent = `总达成 ${totAcq}/${totAll} 枚 · ${groups.filter(g => g.acquired >= g.total).length}/${groups.length} 组已满`;
+    $("#saBadge").innerHTML = groups.map(g => {
+      const pct = Math.round(100 * g.acquired / g.total);
+      const done = g.acquired >= g.total;
+      return `<div class="bar" style="margin:2px 0"><span class="mono" style="width:220px;display:inline-block">${esc(g.character || "-")}</span>` +
+        `<span style="flex:1">${esc((g.description || g.label).slice(0, 60))}</span>` +
+        `<span class="mono">${g.acquired}/${g.total}</span>` +
+        `<span class="sub">${done ? "✅" : pct + "%"}</span></div>`;
+    }).join("");
+    $("#saLoad").onclick = ()=>renderSaveAdmin();
+    $("#saBulk").onclick = saveBulkComplete;
+    $("#saHMB").onclick = saveHardModeBadges;
+    $("#saApply").onclick = saveAdminApply;
+  }catch(e){if(generation===S.renderGeneration) $("#pane").innerHTML = `<div class="msg bad">读取失败：${esc(e.message)}</div>`; }
+}
+function shortcutBody(){
+  if(hasEdits())throw new Error("当前有未保存的表格或 JSON 编辑，请先保存或重新拉取存档，再使用快捷修改");
+  const revision=S.saveAdmin&&S.saveAdmin.editorRevision;
+  if(typeof revision!=="string"||! /^[a-f0-9]{64}$/.test(revision))throw new Error("请先重新读取快捷修改状态");
+  return {userId:parseJSON(currentUserId()),revision};
+}
+function applyShortcut(body,message){
+  if(S.writePending||S.loading)return;
+  askConfirm(message+`\n目标账号：${currentUserId()}\n修改前会自动备份，在线游戏需要重新登录。`,async()=>{
+    if(S.writePending)return;S.writePending=true;
+    const buttons=[...document.querySelectorAll("#saApply,#saBulk,#saHMB")];buttons.forEach(b=>b.disabled=true);
+    try{
+      const result=await api("/api/save-editor/modify",{method:"POST",body:encodeJSON(body)});
+      try{setServerArchive(await fetchServerText());renderTabs();render();}
+      catch(e){S.revision="";S.saveAdmin=null;toast("bad","修改已完成，但重新读取失败，请先拉取存档");}
+      toast("ok","已修改，备份："+(result.backup||"已创建")+"\n"+(result.applied||[]).join("；"));
+    }catch(e){toast("bad","修改失败："+e.message);if(e.status===409)toast("bad","服务器存档已变化，请重新读取状态后再修改");}
+    finally{S.writePending=false;buttons.forEach(b=>b.disabled=false);}
+  },"确认修改");
+}
+async function saveAdminApply(){
+  try{
+    const j = S.saveAdmin || {};
+    const body = shortcutBody();
+    const rankText=$("#saRank").value.trim();
+    if(rankText){const rk=safeInteger(rankText,"Rank",1);if(rk!==Number(j.rank||0))body.rank=rk;}
+    const st = safeInteger($("#saStory").value,"主线话数",0);
+    if(st > 0){
+      if($("#saSync").checked && st !== +(j.userStory?.[0]?._masterStoryId||0)) body.storyId = st;
+      else if(!$("#saSync").checked && st !== +(j.clearedMainStoryId||0)) body.clearedMainStoryId = st;
+    }
+    const chs = [];
+    document.querySelectorAll(".saCh:checked").forEach(cb => { const c = +cb.dataset.c; if(!chs.some(x=>x.chapter===c)) chs.push({chapter:c, isClear:true}); });
+    if(chs.length) body.chapters = chs;
+    const six = {};
+    document.querySelectorAll(".saSix").forEach(inp => {
+      if(inp.value.trim() === "") return;
+      const v = safeInteger(inp.value.trim(),"六维",0);if(v>999)throw new Error("六维必须在 0-999 之间");
+      if(S.saveAdmin && S.saveAdmin.sixSense && S.saveAdmin.sixSense[0] && +S.saveAdmin.sixSense[0][inp.dataset.k] === v) return;
+      six[inp.dataset.k] = v;
+    });
+    if(Object.keys(six).length) body.sixSense = six;
+    const mems = [];
+    document.querySelectorAll(".saMem:checked").forEach(cb => { mems.push({id: +cb.dataset.id, acquired: true}); });
+    if(mems.length) body.memoryStories = mems;
+    if(Object.keys(body).length===2){ toast("bad","没有可应用的修改"); return; }
+    applyShortcut(body,"确认应用选中的 Rank、主线、章节、六维和记忆剧情修改？");
+  }catch(e){ toast("bad", "修改失败："+e.message); }
+}
+
+
+async function saveBulkComplete(){
+  try{
+    const body = Object.assign(shortcutBody(),{ memoryAll: true, questsAll: true, noiseAll: true, tieAll: true, galleryAll: true, masterlyCounterAll: true });
+    applyShortcut(body,"确认将全部记忆剧情标记已获得、全部任务通关数≥1、噪声和羁绊拉满、画廊CG全收集、大师技能计数类条件置为已领取？新完成剧情的首次奖励会送入游戏礼物箱。");
+  }catch(e){ toast("bad", "全部完成失败："+e.message); }
+}
+
+
+async function saveHardModeBadges(){
+  try{
+    const body = Object.assign(shortcutBody(),{ hardModeBadgesAll: true });
+    applyShortcut(body,"确认将全角色异时层通关徽章标记为全部完成？");
+  }catch(e){ toast("bad", "异时层徽章失败："+e.message); }
+}
+</script>
+</body>
+</html>

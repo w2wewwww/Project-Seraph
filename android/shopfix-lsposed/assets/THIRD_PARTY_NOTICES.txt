@@ -1,0 +1,55 @@
+Seraph ShopFix LSPosed module
+
+This module ports schedule and catalogue behavior of the local Seraph.ShopFix
+Steam plugin in tools/shopfix (3.5.1), using shared Android validators from
+android/offlinehelper-lsposed and a process-local lifecycle bridge. It packages
+only the module's Java/native implementation.
+It contains no original game binaries, resources, account data or save files.
+
+Xposed public API 82 is used at compile time only. No Xposed API classes or
+framework implementation are included in the DEX. The runtime API is provided
+by the user's installed LSPosed distribution.
+  XposedBridge: https://github.com/rovo89/XposedBridge
+  Compile-only API mirror:
+  https://maven.aliyun.com/repository/public/de/robv/android/xposed/api/82/api-82.jar
+  SHA-256: f48c635f1c7469fdec0e00ad2ea0b7a6b2f5b55065784a35b7ca3a84615e8e25
+
+The native API declarations follow the public LSPosed Native Hook interface.
+No LSPosed hook engine implementation is included or redistributed here.
+  https://github.com/LSPosed/LSPosed/wiki/Native-Hook
+  https://github.com/LSPosed/LSPosed/wiki/New-XSharedPreferences
+LSPosed itself is distributed under GNU GPL version 3; consult its own license:
+  https://github.com/LSPosed/LSPosed/blob/master/LICENSE
+
+The module calls the public ShadowHook ABI supplied by the coexistence client.
+It includes interface declarations only; no ShadowHook engine is packaged.
+  https://github.com/bytedance/android-inline-hook/tree/v2.0.1
+  https://github.com/bytedance/android-inline-hook/blob/v2.0.1/shadowhook/src/main/cpp/include/shadowhook.h
+
+Copyright (c) 2021-2026 ByteDance Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Android NDK 30.0.16248370 supplies the statically linked C++ runtime. Its full
+third-party notices, including LLVM/libc++ notices and license terms, are
+included in assets/licenses/Android-NDK-NOTICE.txt and
+assets/licenses/Android-NDK-NOTICE.toolchain.txt.
+
+Il2CppDumper is used only for local static analysis; it is not packaged.
+  https://github.com/Perfare/Il2CppDumper

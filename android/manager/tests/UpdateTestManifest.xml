@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.seraph.manager.updatetests">
+    <application android:label="Seraph 更新测试" android:allowBackup="false" />
+    <instrumentation android:name="org.seraph.manager.tests.UpdateInstrumentation" android:targetPackage="org.seraph.manager" android:functionalTest="true" />
+    <instrumentation android:name="org.seraph.manager.tests.MasterSyncInstrumentation" android:targetPackage="org.seraph.manager" android:functionalTest="true" />
+    <instrumentation android:name="org.seraph.manager.tests.ResourceSelectionInstrumentation" android:targetPackage="com.heavenburnsred.seraph" android:functionalTest="true" />
+</manifest>
