@@ -27,7 +27,7 @@ services:
       PGPASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}"
       LILYPAD_DATA_DIR: "${LILYPAD_DATA_DIR:+/data}"
     ports:
-      - "8443:8443"
+      - "127.0.0.1:8443:8443"
     volumes:
       # Mount your config and (read-only) master data + signing key.
       - ./config.yaml:/app/config.yaml:ro

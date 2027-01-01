@@ -7,6 +7,8 @@
 - Import the `2026.12.31-r3` helper baseline: OfflineHelper `0.2.5/49` and ShopFix `0.1.34/48`.
 - Preserve the real-clock new-save boundary, separate calendar adjustment, lifecycle/origin checks, and explicit recovery version/hash policy.
 - Add portable build entry points, source validation, CI, contribution/security documentation, and dependency attribution.
+- Make recovery checkpoint publication compile on Linux AMD64 as well as Android ARM64 using the maintained atomic no-replace system wrapper; keep existing-target refusal tests.
+- Complete the container build source, exclude local secrets from its context, and bind the example host port to loopback.
 - Exclude original game payloads, accounts, saves, private keys, raw logs/captures, generated binaries, and toolchain caches.
 
 ## Historical local repair baseline — 2026.12.31-r3
