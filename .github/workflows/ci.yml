@@ -63,6 +63,7 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: ${{ matrix.module }}/go.mod
+          cache: ${{ matrix.module != 'android/repair-vault' }}
           cache-dependency-path: ${{ matrix.module }}/go.sum
       - name: Go vet
         working-directory: ${{ matrix.module }}

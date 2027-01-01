@@ -27,6 +27,6 @@ No account IDs, saved progress, raw requests, or private diagnostic dumps are in
 
 ## Repository validation
 
-Initial publication checks should verify source completeness, privacy exclusions, English README, licenses, Python checks, Go unit tests, and source consistency. CI status is the authoritative result for an individual run.
+Initial publication checks verified source completeness, privacy exclusions, the English README and its relative links, Python 3 source syntax, and matching final r3/production source overlays. The local Python run reported 115 tests with 5 external-fixture groups skipped; all remaining tests passed. Unit tests and `go vet` passed in all four Go modules from a clean ext4 source copy, without connecting to a live database. CI status remains the authoritative result for an individual GitHub run.
 
 PostgreSQL integration tests must use disposable data. Synthetic/native fixtures are not equivalent to touching the real game. A build must not start services, modify a phone, or import an account as a side effect.
