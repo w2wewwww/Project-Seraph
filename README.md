@@ -1,5 +1,10 @@
 # Project Seraph
 
+> **Responsible Use Notice**
+>
+> Please use Project Seraph only for local, personal research, early previews of new versions, battle testing, and similar experimental purposes.
+> Respect the game's creators and other players, and help maintain a healthy game ecosystem.
+
 A source-first, self-hosted offline development and preservation toolkit for **Heaven Burns Red**, with Android and Windows components.
 
 Project Seraph combines a local Go game server, an administration and SDK bridge, an Android coexistence launcher, native runtime integration, read-only resource reuse, offline helper modules, and recovery tooling. This repository contains the project's source code and build infrastructure—not a dump of an installed game or a personal server backup.
