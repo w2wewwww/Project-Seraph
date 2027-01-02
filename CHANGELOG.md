@@ -1,5 +1,15 @@
 # Changelog
 
+## Shop display and physical corner repair — 2027-01-03
+
+- Fix OfflineHelper's entry to use physical decor-window raw coordinates instead of system-bar/cutout insets; actual game logs confirmed triple-tap opening.
+- Preserve total purchase caps and carry ledger counts plus explicit Android SDK product labels through ShopFix scopes; correct the SDK remaining-allowance field without double subtraction.
+- Invalidate stale pack scope after successful local-order handoff and request a fresh snapshot; preserve existing payment confirmations, signatures and origin/lifecycle checks.
+- Support an optional, bounded offline original-JPY-price snapshot independent of quartz grants. No historical wallet, account, save or ledger data is rewritten.
+- Update manager to `0.5.20/94`, OfflineHelper to `0.2.7/51` and ShopFix to `0.1.35/49`; retain original signing identity and 16 KiB alignment.
+- Complete Java/native and shared-backend regressions, Bionic eager-load checks, and a user-authorized main-screen display check. No purchase was initiated by the agent.
+- Update the local r5 recovery policy while keeping original game assets, catalog snapshots and private evidence out of this repository.
+
 ## OfflineHelper corner entry — 2027-01-02
 
 - Replace the floating orb with a rapid three-tap gesture in the bottom-left safe visible corner, using ShopFix's 650 ms timing and 96 dp region.

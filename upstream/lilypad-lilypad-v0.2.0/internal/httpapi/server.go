@@ -125,6 +125,9 @@ func New(cfg *config.Config, signer sign.Signer, accounts account.Provider, st s
 	} else if md != nil {
 		md.SetShopPacks(packs)
 	}
+	if md != nil && cfg.Constants.PurchaseLedgerFile != "" {
+		md.SetProductPricesPath(filepath.Join(filepath.Dir(cfg.Constants.PurchaseLedgerFile), "shop-product-prices.json"))
+	}
 	if cfg.Constants.ShopPacksAuto {
 		md.SetShopPacksAuto(true, cfg.Constants.ShopPacksAutoPrice)
 		log.Info("shopPacks auto-discovery enabled",

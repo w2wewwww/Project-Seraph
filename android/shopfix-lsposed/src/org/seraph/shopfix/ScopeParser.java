@@ -111,16 +111,29 @@ final class ScopeParser {
     }
     private static void packs(Map<String, Object> root, StringBuilder wire) {
         Set<Long> active = new HashSet<>(), seen = new HashSet<>();
+        Set<String> labelsSeen = new HashSet<>();
         for (Object value : rows(root, "active", 4096)) if (!active.add(productId(value))) throw new IllegalArgumentException("礼包开放集合重复");
         for (Object value : rows(root, "packs", 4096)) {
             Map<String, Object> row = Json.object(value); long id = productId(row.get("productId"));
             if (!seen.add(id)) throw new IllegalArgumentException("礼包重复");
             long limit = Json.num(row, "limitedCount"), bought = Json.num(row, "purchased");
-            if (limit < 0 || bought < 0) throw new IllegalArgumentException("礼包限购数据无效");
+            if (limit < 0 || bought < 0 || limit > Integer.MAX_VALUE || bought > Integer.MAX_VALUE)
+                throw new IllegalArgumentException("礼包限购数据无效");
+            String productLabel = "";
+            Object rawLabel = row.get("productLabel");
+            if (rawLabel != null) {
+                productLabel = Json.string(rawLabel);
+                if (!productLabel.isEmpty()) {
+                    productLabel = label(productLabel);
+                    if (!labelsSeen.add(productLabel)) throw new IllegalArgumentException("礼包标签重复");
+                }
+            }
             long open = time(Json.text(row, "openAt"), false), close = time(Json.text(row, "closeAt"), false);
             if (Json.num(row, "accountCloseAt") > 0) { open = Json.num(row, "accountOpenAt"); close = Json.num(row, "accountCloseAt"); }
             if (open > 0 && close > 0 && close < open) throw new IllegalArgumentException("礼包窗口无效");
-            if (active.contains(id) || (limit > 0 && bought >= limit)) wire.append("\nb\t").append(id).append('\t').append(active.contains(id) ? 1 : 0).append('\t').append(limit > 0 && bought >= limit ? 1 : 0).append('\t').append(open).append('\t').append(close);
+            boolean isActive = active.contains(id);
+            boolean soldOut = limit > 0 && bought >= limit;
+            if (isActive || soldOut) wire.append("\nb\t").append(id).append('\t').append(isActive ? 1 : 0).append('\t').append(soldOut ? 1 : 0).append('\t').append(open).append('\t').append(close).append('\t').append(limit).append('\t').append(bought).append('\t').append(productLabel);
         }
         if (!seen.containsAll(active)) throw new IllegalArgumentException("礼包开放集合缺少对应条目");
     }

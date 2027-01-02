@@ -72,8 +72,10 @@ final class GamePanel {
     // Activity's dispatchTouchEvent result and never create a touch-blocking view.
     static void observeTouch(Activity activity, MotionEvent event) {
         if (!ConfigModel.TARGET.equals(activity.getPackageName())) return;
+        if (activity.isFinishing() || activity.isDestroyed() || activity.getWindow() == null) return;
         WeakReference<Overlay> reference = overlays.get(activity);
         Overlay overlay = reference == null ? null : reference.get();
+        if (overlay == null) { attach(activity); reference = overlays.get(activity); overlay = reference == null ? null : reference.get(); }
         if (overlay != null) overlay.observeTouch(event);
     }
 
@@ -228,18 +230,30 @@ final class GamePanel {
             else if (editor.pendingCapture != 0) handler.post(poll);
         }
 
+        int cornerCandidates;
+
         void observeTouch(MotionEvent event) {
             if (disposed || editor.visible) { cornerGesture.reset(); return; }
             if (event.getActionMasked() == MotionEvent.ACTION_CANCEL || event.getPointerCount() != 1) {
                 cornerGesture.reset(); return;
             }
             if (event.getActionMasked() != MotionEvent.ACTION_UP) return;
-            Rect safe = bounds();
-            // MotionEvent coordinates are relative to the Activity decor, which
-            // is this overlay root. The region follows real visible safe bounds
-            // across rotation, cutouts, system bars and freeform window resizing.
-            if (cornerGesture.release(event.getX(), event.getY(), safe.left, safe.top,
-                    safe.right, safe.bottom, dp(96), android.os.SystemClock.uptimeMillis())) {
+            // Use actual decor root physical window for gesture, not safe bounds/insets.
+            // MotionEvent getRawX/getRawY and root.getLocationOnScreen()+width/height share coordinate space.
+            int[] location = new int[2]; root.getLocationOnScreen(location);
+            float edge = dp(96);
+            float localX = event.getRawX() - location[0], localY = event.getRawY() - location[1];
+            if (cornerCandidates < 3 && localX >= 0 && localX <= edge * 2
+                    && localY >= root.getHeight() - edge * 2 && localY <= root.getHeight()) {
+                cornerCandidates++;
+                XposedBridge.log("SeraphOfflineHelper: corner candidate #" + cornerCandidates
+                    + " raw=(" + event.getRawX() + "," + event.getRawY() + ")"
+                    + " root=(" + location[0] + "," + location[1] + ")"
+                    + " size=" + root.getWidth() + "x" + root.getHeight());
+            }
+            if (cornerGesture.releaseWindow(event.getRawX(), event.getRawY(),
+                    location[0], location[1], root.getWidth(), root.getHeight(), edge, event.getEventTime())) {
+                XposedBridge.log("SeraphOfflineHelper: panel opened via corner gesture");
                 visible(true);
             }
         }

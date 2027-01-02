@@ -28,4 +28,11 @@ final class CornerTapGesture {
         if (taps < REQUIRED_TAPS) return false;
         reset(); return true;
     }
+
+    /** Pure helper for window-relative touch checks; delegates to existing release. */
+    boolean releaseWindow(float rawX, float rawY, float originX, float originY,
+                         float width, float height, float edge, long time) {
+        float x = rawX - originX, y = rawY - originY;
+        return release(x, y, 0, 0, width, height, edge, time);
+    }
 }

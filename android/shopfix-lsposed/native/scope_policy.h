@@ -82,7 +82,13 @@ inline Rule rule(const std::vector<std::string>& row, std::size_t offset) {
     return result;
 }
 struct Pool { Rule window; bool automatic = false; std::string release; };
-struct Pack { bool active = false, sold_out = false; std::int64_t open = 0, close = 0; };
+struct Pack { bool active = false, sold_out = false; std::int64_t open = 0, close = 0; bool known_counts = false; int limited = 0; int purchased = 0; std::string product_label;
+    int remaining(int total_limit) const {
+        if (!known_counts) return total_limit;
+        if (limited <= 0) return total_limit;
+        return std::max(0, limited - purchased);
+    }
+};
 struct Snapshot {
     Group group = Pools;
     std::string origin;
@@ -91,6 +97,13 @@ struct Snapshot {
     std::map<std::int64_t, Pool> pools;
     std::map<std::string, std::vector<std::int64_t>> pool_releases;
     std::map<std::int64_t, Pack> packs;
+    std::map<std::string, std::int64_t> pack_products;
+    int pack_remaining(const std::string& product, int original) const {
+        auto alias = pack_products.find(product);
+        if (alias == pack_products.end()) return original;
+        auto entry = packs.find(alias->second);
+        return entry == packs.end() ? original : entry->second.remaining(original);
+    }
     std::map<std::string, Rule> events, shops, releases;
     std::map<std::string, std::string> event_releases;
     std::map<std::string, std::set<std::string>> item_owners;
@@ -142,10 +155,22 @@ inline Snapshot decode_scope(const std::string& wire, std::int64_t received_ms) 
             value.window = rule(row, 3); value.window.auto_open = integer(row[6], 0, 1) != 0; value.release = row[7];
             if (!value.release.empty() && (!label_ok(value.release) || value.release == "release.default")) throw std::runtime_error("invalid pool release");
             if (!result.pools.emplace(id, value).second) throw std::runtime_error("duplicate pool");
-        } else if (result.group == Packs && row[0] == "b" && row.size() == 6) {
+        } else if (result.group == Packs && row[0] == "b" && (row.size() == 6 || row.size() == 9)) {
             const auto id = integer(row[1], 1); Pack value;
             value.active = integer(row[2], 0, 1) != 0; value.sold_out = integer(row[3], 0, 1) != 0;
             value.open = integer(row[4], 0, max_unix); value.close = integer(row[5], 0, max_unix);
+            if (row.size() == 9) {
+                value.known_counts = true;
+                value.limited = static_cast<int>(integer(row[6], 0, INT32_MAX));
+                value.purchased = static_cast<int>(integer(row[7], 0, INT32_MAX));
+                value.product_label = row[8];
+                if (!value.product_label.empty()) {
+                    if (!label_ok(value.product_label)) throw std::runtime_error("invalid pack label");
+                    if (!result.pack_products.emplace(value.product_label, id).second) throw std::runtime_error("duplicate pack label");
+                }
+                if (value.sold_out && value.limited > 0 && value.purchased < value.limited) throw std::runtime_error("soldOut inconsistent with counts");
+                if (!value.sold_out && value.limited > 0 && value.purchased >= value.limited) throw std::runtime_error("counts exceed limit but not soldOut");
+            }
             if (value.open && value.close && value.close < value.open) throw std::runtime_error("reversed pack window");
             if (!result.packs.emplace(id, value).second) throw std::runtime_error("duplicate pack");
         } else if (result.group == Events && row[0] == "e" && row.size() == 7) {

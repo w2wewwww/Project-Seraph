@@ -1,32 +1,33 @@
 {
   "schemaVersion": 1,
   "project": "Project Seraph",
-  "sourceBaseline": "2026.12.31-r3",
-  "managerVersion": "0.5.19",
-  "managerVersionCode": 93,
+  "sourceBaseline": "2027.01.02-r5",
+  "managerVersion": "0.5.20",
+  "managerVersionCode": 94,
   "clientProgramVersion": "6.14.0",
   "clientVersionCode": 4748,
   "modules": [
     {
       "package": "org.seraph.offlinehelper",
-      "versionName": "0.2.6",
-      "versionCode": 50,
-      "entryGesture": "bottom-left-triple-tap",
-      "apkSha256": "d85d5ba5bee2b2fdec077bdfeba65052823bb0b894338480a2cf9f279a5c44c5",
-      "sourceFingerprint": "cacee8480dca7fcc384d78623dbc19adfc5b31ba55af8c6220f21cb971795d57"
+      "versionName": "0.2.7",
+      "versionCode": 51,
+      "apkSha256": "598945c4261e7c6c1549d0dbe0654227c8fd11948b6959609d6d5ea3e825cc09",
+      "sourceFingerprint": "eaf6efb9dd0c0bbbd4112b0370cd8cebb956cddebe06d8a0672384f3a1eac19d"
     },
     {
       "package": "org.seraph.shopfix",
-      "versionName": "0.1.34",
-      "versionCode": 48,
-      "apkSha256": "6ce3b5deca3e4f2c16b2657d19db70c9d00d4f90ef3fe30b6667d63e7a555837",
-      "sourceFingerprint": "32a502fc86e4b8d70301e47a4ae22f180bee5adce19d90650c87502640067d03"
+      "versionName": "0.1.35",
+      "versionCode": 49,
+      "apkSha256": "faa797aee13bbb2369ab95d48abfc0c04803c4871fcf1f9a192513ffa5d6dfe7",
+      "sourceFingerprint": "eb479dc72f91b99f2c32189ff4d9a6b179ca101d8957e07d5aeed94ccb38d504"
     }
   ],
   "gameBinariesIncluded": false,
   "personalDataIncluded": false,
   "publishedSourceValidation": "Historical local validation only; fresh repository CI results are recorded separately.",
   "sourceUpdates": [
-    "OfflineHelper 0.2.6/50: lower-left rapid triple-tap entry; no floating orb"
+    "Physical-window bottom-left gesture, actual game opening verified",
+    "Explicit Android SDK product-label mapping and remaining allowance",
+    "Optional offline original JPY quotes, no wallet/grant changes"
   ]
 }

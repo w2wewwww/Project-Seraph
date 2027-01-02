@@ -520,8 +520,13 @@ func (sh *Shim) productList(w http.ResponseWriter, r *http.Request) {
 						limit = n
 					}
 				}
-				if limit > 0 && int64(sh.purchaseCounts.PaidPurchaseCount(ctx, xuid, id)) >= limit {
-					continue
+				purchased := int64(sh.purchaseCounts.PaidPurchaseCount(ctx, xuid, id))
+				if limit > 0 {
+					if purchased >= limit {
+						continue
+					}
+					// SDK limited_count is remaining; master/admin retain the total.
+					p["limited_count"] = strconv.FormatInt(limit-purchased, 10)
 				}
 				filtered = append(filtered, p)
 			}

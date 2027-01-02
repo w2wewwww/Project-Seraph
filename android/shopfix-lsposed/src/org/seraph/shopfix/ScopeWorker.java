@@ -40,6 +40,12 @@ final class ScopeWorker {
     }
     static synchronized ScopeWorker start(SettingsStore store) { if (instance == null) instance = new ScopeWorker(store); return instance; }
     String state() { return state; }
+    static synchronized void purchaseCommitted() {
+        if (instance == null) return;
+        // Drop only the stale pack snapshot; never alter a game packet or clock.
+        NativeController.invalidate(ScopeParser.PACKS, "PURCHASE_COMMITTED");
+        instance.refresh();
+    }
     void refresh() {
         if (refreshQueued.compareAndSet(false, true)) executor.execute(() -> { try { nextScope = 0; pollClock(); poll(); } finally { refreshQueued.set(false); } });
     }

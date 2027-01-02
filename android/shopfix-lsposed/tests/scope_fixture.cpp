@@ -34,6 +34,51 @@ void tests(){
     exchange.shops["b"].mode=Automatic;CHECK(!exchange.item_verdict("item",150,active));CHECK(!exchange.item_verdict("other",150,active));
     const std::string valid="\np\t11\t0\t1\t0\t0\t1\trelease.p11";
     reject([&]{decode_scope(header+valid+valid,1000);});reject([&]{decode_scope(header+"\nb\t11\t1\t0\t0\t0",1000);});
+    // 9-column pack tests use Packs group (group=1)
+    const std::string pack_header="S1\t1\thttp://127.0.0.1:18443\t1700000000000\t1700000000000\t1\t0";
+    // id=11, active=1, soldout=0, open=0, close=0, limited=3, purchased=0, label=com.heavenburnsred.testpack
+    auto pack9=decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t3\t0\tcom.heavenburnsred.testpack",1000);
+    CHECK(pack9.packs.size()==1);CHECK(pack9.packs.at(11).known_counts);CHECK(pack9.packs.at(11).limited==3);CHECK(pack9.packs.at(11).purchased==0);
+    CHECK(pack9.packs.at(11).product_label=="com.heavenburnsred.testpack");CHECK(pack9.packs.at(11).remaining(3)==3);
+    // purchased=1 → remaining=2
+    auto pack9b=decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t3\t1\tcom.heavenburnsred.testpack",1000);
+    CHECK(pack9b.packs.at(11).remaining(3)==2);
+    CHECK(pack9b.pack_products.at("com.heavenburnsred.testpack")==11);
+    CHECK(pack9b.pack_remaining("com.heavenburnsred.testpack",99)==2);
+    CHECK(pack9b.pack_remaining("com.heavenburnsred.unknown",99)==99);
+    CHECK(pack9b.pack_remaining("11",99)==99);
+    // purchased=2 → remaining=1
+    auto pack9c=decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t3\t2\tcom.heavenburnsred.testpack",1000);
+    CHECK(pack9c.packs.at(11).remaining(3)==1);
+    // purchased=3 → remaining=0, soldout=1
+    auto pack9d=decode_scope(pack_header+"\nb\t11\t1\t1\t0\t0\t3\t3\tcom.heavenburnsred.testpack",1000);
+    CHECK(pack9d.packs.at(11).remaining(3)==0);CHECK(pack9d.packs.at(11).sold_out);
+    // purchased > limit → remaining=0
+    auto pack9e=decode_scope(pack_header+"\nb\t11\t1\t1\t0\t0\t3\t5\tcom.heavenburnsred.testpack",1000);
+    CHECK(pack9e.packs.at(11).remaining(3)==0);
+    // limited=0 (unlimited) → remaining=total_limit (original)
+    auto pack9f=decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t0\t0\tcom.heavenburnsred.testpack",1000);
+    CHECK(pack9f.packs.at(11).remaining(5)==5);
+    // 6-column legacy pack still works (known_counts=false → remaining=total_limit)
+    auto pack6=decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0",1000);
+    CHECK(pack6.packs.size()==1);CHECK(!pack6.packs.at(11).known_counts);CHECK(pack6.packs.at(11).remaining(3)==3);
+    // Reject soldOut inconsistent with counts: soldout=1 but purchased < limited
+    reject([&]{decode_scope(pack_header+"\nb\t11\t1\t1\t0\t0\t3\t1\tcom.heavenburnsred.testpack",1000);});
+    // Reject counts exceed limit but not soldOut: soldout=0 but purchased >= limited
+    reject([&]{decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t3\t3\tcom.heavenburnsred.testpack",1000);});
+    // Reject negative limited (integer() rejects negative)
+    reject([&]{decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t-1\t0\tcom.heavenburnsred.testpack",1000);});
+    // Reject negative purchased
+    reject([&]{decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t3\t-1\tcom.heavenburnsred.testpack",1000);});
+    // Reject duplicate label
+    reject([&]{decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t3\t0\tcom.heavenburnsred.testpack\nb\t12\t1\t0\t0\t0\t2\t0\tcom.heavenburnsred.testpack",1000);});
+    // Reject invalid label characters (space not allowed)
+    reject([&]{decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t3\t0\tbad label",1000);});
+    // Empty label is allowed (backward compat)
+    auto pack_nolabel=decode_scope(pack_header+"\nb\t11\t1\t0\t0\t0\t2\t0\t",1000);
+    CHECK(pack_nolabel.packs.at(11).product_label.empty());CHECK(pack_nolabel.packs.at(11).remaining(2)==2);
+    // 9-column row in wrong group (Pools) is rejected
+    reject([&]{decode_scope(header+"\nb\t11\t1\t0\t0\t0\t3\t0\tcom.heavenburnsred.testpack",1000);});
     reject([&]{decode_scope(header+"\np\t11\t0\t3\t200\t100\t1\tx",1000);});reject([&]{decode_scope(header+"\np\t11\t0\t3\t0\t0\t1\tx",1000);});
     reject([&]{decode_scope(header+"\np\t11\t0\t1\t0\t0\t1\trelease.default",1000);});reject([&]{decode_scope(header+"\np\t11\t0\t1\t0\t0\t1\ta b",1000);});
     reject([&]{decode_scope(header+"\np\t9223372036854775808\t0\t1\t0\t0\t1\tx",1000);});reject([&]{decode_scope(header+"\np\t01\t0\t1\t0\t0\t1\tx",1000);});

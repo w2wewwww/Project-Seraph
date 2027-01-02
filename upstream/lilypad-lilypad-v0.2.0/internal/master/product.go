@@ -436,6 +436,8 @@ func (d *Data) packList(now int64) []map[string]any {
 		if sku.Priority == 0 {
 			sku.Priority = len(DefaultSteamGemSKUs) + i + 1
 		}
+		// The catalog's original JPY quote is independent of its grant quantity.
+		sku.Price = d.displayProductPrice(sku.ProductID, sku.Price)
 		sku.FormattedPrice = formatYen(sku.Price)
 		sku.Currency = "JPY"
 		// Purchase-cap precedence: override, explicit config, official master text.

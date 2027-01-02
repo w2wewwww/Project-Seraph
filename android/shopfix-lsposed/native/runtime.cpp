@@ -191,7 +191,7 @@ struct Root {
 std::unique_ptr<Root> season_groups_root;
 enum Action {
     PoolOpened, PoolExpired, PoolDisplayed, PoolOpenAt, PoolCloseAt, PoolActive, PoolList,
-    PackValid, PackPurchasable, PackOpenAt, PackCloseAt, PackHidden, PackTerm, PackRepo,
+    PackValid, PackPurchasable, PackOpenAt, PackCloseAt, PackHidden, PackTerm, PackRepo, PackLimitedCount,
     EventOpened, EventCanChallenge, EventRanking, EventResult, EventClose, EventList, EventCurrent, WaveRanking, WaveCollection, WaveIsOpen,
     ReleaseOpened, ReleaseClosed, ReleaseRepo, ReleaseGet, ReleaseOpenAt, ReleaseCloseAt,
     ExchangeOpened, ExchangeDisplayed, ExchangeExpired, ExchangeClose, ExchangeRemaining, ExchangeList,
@@ -666,6 +666,11 @@ std::int64_t long_result(Binding& binding, void* object, std::int64_t original) 
 }
 int int_result(Binding& binding, void* object, int original) {
     auto current = scope(binding.group); if (!current) return original;
+    if (binding.action == PackLimitedCount) {
+        // Android SDK IDs are labels (com.heavenburnsred.*), not numeric
+        // master IDs. Match the verified scope's explicit alias, never guess.
+        return current->pack_remaining(identity(binding, object), original);
+    }
     const auto time = now(*current); const auto label = binding.action == ItemRemaining ? identity(binding, object) : exchange_identity(binding, object, *current);
     if (binding.action != ItemRemaining) {
         auto entry = current->shops.find(label); return entry == current->shops.end() ? original : entry->second.remaining(time);
@@ -1154,6 +1159,11 @@ void prepare_features() {
         auto repository=domain_class(r,"DomainGamelibProductRepository");Binding b;
         b.repository_get=r.method(repository,"GetOrNull","Lily.DomainGamelibProduct",{"GreeGameLib.Product"});
         add(r,Packs,repository,"IsValidTerm","System.Boolean",{"GreeGameLib.Product"},PackRepo,BoolPointer,b);
+    });
+    prepare(Packs, "GreeGameLib.Product.getLimitedCount", [&] {
+        auto product=r.klass("WFS.Gamelib.Payment.dll","GreeGameLib","Product");
+        Binding b; b.identity_field=r.field(product,"mProductId","System.String");
+        add(r,Packs,product,"getLimitedCount","System.Int32",{},PackLimitedCount,Int0,b);
     });
     prepare(Events, "DomainSideEvent", [&] {
         auto event=domain_class(r,"DomainSideEvent");auto b=labeled(r,event);b.kind="side";b.element="Lily.DomainSideEvent";

@@ -3,6 +3,7 @@ package portal
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -78,7 +79,11 @@ func TestShimQuartzSaleSoldOutPerAccount(t *testing.T) {
 		}
 		for _, product := range result.Entry.Products {
 			if product["product_id"] == "9001" {
-				if product["limited_count"] != "5" || product["product_type"] != "0" {
+				remaining := 5 - counts[owner.XUID]
+				if device == "quartz-other-device" {
+					remaining = 5
+				}
+				if product["limited_count"] != fmt.Sprint(remaining) || product["product_type"] != "0" {
 					t.Fatalf("quartz sale cap/type wrong: %v", product)
 				}
 				return true

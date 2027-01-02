@@ -496,6 +496,7 @@ final class PurchaseHooks {
             }
             setPurchaseStatus(order, 4);
             rememberOrder(order);
+            ScopeWorker.purchaseCommitted();
             succeed(outer, order);
         } catch (Throwable error) {
             fail(outer, 17220, "本地订单无法交回游戏");

@@ -51,7 +51,8 @@ type Data struct {
 	cardByLbl      map[string]int64 // MasterCard: label -> id
 	cardConvert    map[int64]cardConvert
 
-	shopPacks []ProductSKU // configured pack SKUs, installed at startup (see SetShopPacks)
+	shopPacks     []ProductSKU      // configured pack SKUs, installed at startup (see SetShopPacks)
+	productPrices productPriceCache // optional original platform-price snapshot; no wallet changes
 
 	// shopPacksAuto enables master-data pack discovery on top of shopPacks
 	// (see SetShopPacksAuto); shopPacksAutoPrice is the fallback yen price.

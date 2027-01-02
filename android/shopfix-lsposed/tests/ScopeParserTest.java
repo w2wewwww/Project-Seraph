@@ -32,9 +32,38 @@ public final class ScopeParserTest {
         reject(() -> parse(ScopeParser.POOLS, "{\"ok\":true,\"shops\":[{\"id\":1},{\"id\":1}]}"));
         reject(() -> parse(ScopeParser.POOLS, "{\"ok\":true,\"shops\":[{\"id\":1,\"override\":\"bad\"}]}"));
         String pack = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":1,\"purchased\":1,\"accountOpenAt\":1700000000,\"accountCloseAt\":1700604800}]}");
-        check(pack.contains("\nb\t11\t1\t1\t1700000000\t1700604800"));
+        check(pack.contains("\nb\t11\t1\t1\t1700000000\t1700604800\t1\t1\t"));
         reject(() -> parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"12\"],\"packs\":[{\"productId\":\"11\"}]}"));
         reject(() -> parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\",\"11\"],\"packs\":[]}"));
+        // 9-column pack with productLabel, limitedCount=3, purchased=0 → soldout=0, remaining=3
+        String pack9 = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":3,\"purchased\":0,\"productLabel\":\"com.heavenburnsred.testpack\",\"accountOpenAt\":1700000000,\"accountCloseAt\":1700604800}]}");
+        check(pack9.contains("\nb\t11\t1\t0\t1700000000\t1700604800\t3\t0\tcom.heavenburnsred.testpack"));
+        // purchased=1 → remaining=2, soldout still 0
+        String pack9b = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":3,\"purchased\":1,\"productLabel\":\"com.heavenburnsred.testpack\"}]}");
+        check(pack9b.contains("\nb\t11\t1\t0\t0\t0\t3\t1\tcom.heavenburnsred.testpack"));
+        // purchased=2 → remaining=1
+        String pack9c = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":3,\"purchased\":2,\"productLabel\":\"com.heavenburnsred.testpack\"}]}");
+        check(pack9c.contains("\nb\t11\t1\t0\t0\t0\t3\t2\tcom.heavenburnsred.testpack"));
+        // purchased=3 → remaining=0, soldout=1
+        String pack9d = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":3,\"purchased\":3,\"productLabel\":\"com.heavenburnsred.testpack\"}]}");
+        check(pack9d.contains("\nb\t11\t1\t1\t0\t0\t3\t3\tcom.heavenburnsred.testpack"));
+        // purchased > limit → soldout=1, remaining=0
+        String pack9e = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":3,\"purchased\":5,\"productLabel\":\"com.heavenburnsred.testpack\"}]}");
+        check(pack9e.contains("\nb\t11\t1\t1\t0\t0\t3\t5\tcom.heavenburnsred.testpack"));
+        // limitedCount=0 (unlimited) → soldout=0, remaining=INT32_MAX (not encoded, native handles)
+        String pack9f = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":0,\"purchased\":0,\"productLabel\":\"com.heavenburnsred.testpack\"}]}");
+        check(pack9f.contains("\nb\t11\t1\t0\t0\t0\t0\t0\tcom.heavenburnsred.testpack"));
+        // Reject negative limitedCount
+        reject(() -> parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":-1,\"purchased\":0}]}"));
+        // Reject negative purchased
+        reject(() -> parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":3,\"purchased\":-1}]}"));
+        // Reject duplicate productLabel
+        reject(() -> parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\",\"12\"],\"packs\":[{\"productId\":\"11\",\"productLabel\":\"com.heavenburnsred.testpack\"},{\"productId\":\"12\",\"productLabel\":\"com.heavenburnsred.testpack\"}]}"));
+        // Reject invalid label characters
+        reject(() -> parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"productLabel\":\"bad label!\"}]}"));
+        // Empty productLabel is allowed (backward compat)
+        String packNoLabel = parse(ScopeParser.PACKS, "{\"ok\":true,\"active\":[\"11\"],\"packs\":[{\"productId\":\"11\",\"limitedCount\":2,\"purchased\":0}]}");
+        check(packNoLabel.contains("\nb\t11\t1\t0\t0\t0\t2\t0\t"));
         String event = parse(ScopeParser.EVENTS, "{\"ok\":true,\"events\":[{\"kind\":\"side\",\"label\":\"Event1\",\"releaseLabel\":\"release.Event1\",\"override\":{\"mode\":\"open\"}},{\"kind\":\"exchange\",\"label\":\"Shop1\",\"override\":{\"mode\":\"open\"}}]}");
         check(event.contains("\ne\tEvent1\t1\t0\t0")); check(event.contains("\nr\trelease.Event1\tEvent1")); check(!event.contains("Shop1"));
         reject(() -> parse(ScopeParser.EVENTS, "{\"ok\":true,\"events\":[{\"kind\":\"side\",\"label\":\"Event1\",\"releaseLabel\":\"release.same\",\"override\":{\"mode\":\"open\"}},{\"kind\":\"side\",\"label\":\"Event2\",\"releaseLabel\":\"release.same\",\"override\":{\"mode\":\"closed\"}}]}"));

@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.2.6"
+VERSION = "0.2.7"
 API_SHA256 = "f48c635f1c7469fdec0e00ad2ea0b7a6b2f5b55065784a35b7ca3a84615e8e25"
 TARGET = "com.heavenburnsred.seraph"
 
@@ -127,7 +127,7 @@ def main():
     parser.add_argument("--cache", type=Path, default=Path(r"E:\seraph-build-cache\android-lsposed-offlinehelper"))
     parser.add_argument("--keys", type=Path, default=Path(r"E:\seraph-build-cache\android-keys"))
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--version-code", type=int, default=50)
+    parser.add_argument("--version-code", type=int, default=51)
     args = parser.parse_args()
     validate_source_metadata()
     if args.version_code < 1:

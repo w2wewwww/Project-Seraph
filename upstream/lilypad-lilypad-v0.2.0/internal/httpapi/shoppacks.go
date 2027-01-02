@@ -81,6 +81,12 @@ func (s *Server) handleAdminShopPacks(w http.ResponseWriter, r *http.Request) {
 	}
 	packs := []map[string]any{}
 	active := []string{}
+	quoted := map[string]map[string]any{}
+	for _, product := range s.master.ProductList(now.Unix()) {
+		if id, ok := product["product_id"].(string); ok {
+			quoted[id] = product
+		}
+	}
 	for _, st := range s.master.AllPackStates(now.Unix()) {
 		acctOpenAt, acctCloseAt := int64(0), int64(0)
 		if acctFound && st.AccountHours > 0 {
@@ -97,9 +103,19 @@ func (s *Server) handleAdminShopPacks(w http.ResponseWriter, r *http.Request) {
 		if isActive {
 			active = append(active, st.ProductID)
 		}
+		productLabel := ""
+		if row, ok := s.master.GamelibProduct(st.ProductID); ok {
+			if lbl, ok := row["label"].(string); ok && lbl != "" {
+				productLabel = lbl
+			}
+		}
 		packs = append(packs, map[string]any{
 			"productId":      st.ProductID,
 			"name":           st.Name,
+			"productLabel":   productLabel,
+			"price":          quoted[st.ProductID]["price"],
+			"formattedPrice": quoted[st.ProductID]["formatted_price"],
+			"currency":       quoted[st.ProductID]["currency"],
 			"releaseLabel":   st.ReleaseLabel,
 			"windowLabel":    st.WindowLabel,
 			"startdash":      st.StartDash,

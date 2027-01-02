@@ -30,6 +30,22 @@ public final class CornerTapGestureTest {
         g.reset(); check(!tap(g, 30, 580, 0)); check(!tap(g, 30, 580, 100)); check(tap(g, 30, 580, 200));
         g.reset(); check(!tap(g, 30, 580, 10000)); check(!tap(g, 30, 580, 9900)); check(!tap(g, 30, 580, 10050)); check(tap(g, 30, 580, 10100));
         check(!g.release(0, 0, 0, 0, 0, 0, 96, 11000)); check(!tap(g, -1, 580, 11100)); check(!tap(g, 30, 601, 11200));
+
+        // Navigation bar bottom edge not excluded; window offset freeform; reset on resize.
+        g.reset();
+        check(!g.releaseWindow(30, 580, 0, 0, 1000, 600, 96, 12000));
+        check(!g.releaseWindow(30, 580, 0, 0, 1000, 600, 96, 12100));
+        check(g.releaseWindow(30, 580, 0, 0, 1000, 600, 96, 12200));
+        g.reset();
+        check(!g.releaseWindow(55, 870, 40, 30, 1800, 900, 96, 13000));
+        check(!g.releaseWindow(55, 870, 40, 30, 1800, 900, 96, 13100));
+        check(g.releaseWindow(55, 870, 40, 30, 1800, 900, 96, 13200));
+        g.reset();
+        check(!tap(g, 30, 580, 14000));
+        check(!g.release(30, 580, 100, 20, 1100, 620, 96, 14100));
+        check(!tap(g, 30, 580, 14200));
+        g.reset(); check(!tap(g, 30, 580, 15000));
+
         System.out.println("bottom-left corner gesture checks: " + checks + " passed; no gameplay or settings touched");
     }
 }

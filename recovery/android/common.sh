@@ -38,13 +38,13 @@ service_ready(){
 
 # r3 plugin policy. APK hashes bind the audited package, version and certificate.
 OFFLINEHELPER_PACKAGE=org.seraph.offlinehelper
-OFFLINEHELPER_CODE=50
-OFFLINEHELPER_SHA=d85d5ba5bee2b2fdec077bdfeba65052823bb0b894338480a2cf9f279a5c44c5
-OFFLINEHELPER_FILE=offlinehelper-0.2.6-v50-corner.apk
+OFFLINEHELPER_CODE=51
+OFFLINEHELPER_SHA=598945c4261e7c6c1549d0dbe0654227c8fd11948b6959609d6d5ea3e825cc09
+OFFLINEHELPER_FILE=offlinehelper-0.2.7-v51.apk
 SHOPFIX_PACKAGE=org.seraph.shopfix
-SHOPFIX_CODE=48
-SHOPFIX_SHA=6ce3b5deca3e4f2c16b2657d19db70c9d00d4f90ef3fe30b6667d63e7a555837
-SHOPFIX_FILE=shopfix-0.1.34-v48-r3.apk
+SHOPFIX_CODE=49
+SHOPFIX_SHA=faa797aee13bbb2369ab95d48abfc0c04803c4871fcf1f9a192513ffa5d6dfe7
+SHOPFIX_FILE=shopfix-0.1.35-v49.apk
 
 PLUGIN_POLICY=/data/adb/seraph/plugin-policy.tsv
 package_code(){ dumpsys package "$1" | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -n 1; }
