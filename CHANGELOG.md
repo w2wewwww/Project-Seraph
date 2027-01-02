@@ -1,5 +1,12 @@
 # Changelog
 
+## OfflineHelper corner entry — 2027-01-02
+
+- Replace the floating orb with a rapid three-tap gesture in the bottom-left safe visible corner, using ShopFix's 650 ms timing and 96 dp region.
+- Keep ShopFix's top-left entry unchanged, preserve original touch dispatch, and avoid adding invisible touch-blocking views.
+- Retain the existing OfflineHelper editor, drafts, panel dragging, settings, native lifecycle/origin checks, account state, and save-clock boundaries.
+- Raise OfflineHelper to `0.2.6`, version code `50`, and add isolated gesture regression checks.
+
 ## Initial source publication — 2027-01-01
 
 - Publish Project Seraph as a source-only Android/Windows monorepo with an English README and an MIT license for project-authored code.

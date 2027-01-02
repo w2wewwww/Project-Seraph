@@ -23,12 +23,12 @@ Project Seraph combines a local Go game server, an administration and SDK bridge
 
 ## Current source baseline
 
-The imported and reconciled baseline is **`2026.12.31-r3`**.
+The imported and reconciled baseline is **`2026.12.31-r3`**, with subsequent source updates recorded in the changelog. OfflineHelper `0.2.6/50` replaces its floating orb with the same rapid triple-tap entry used by ShopFix, located at the **bottom-left** corner; ShopFix's entry remains **top-left**.
 
 | Component | Baseline |
 | --- | --- |
 | Android manager | `0.5.19`, version code `93` |
-| Android OfflineHelper | `0.2.5`, version code `49` |
+| Android OfflineHelper | `0.2.6`, version code `50` |
 | Android ShopFix | `0.1.34`, version code `48` |
 | Last locally validated Android client program | `6.14.0`, version code `4748` |
 | Android native ABI | `arm64-v8a` |

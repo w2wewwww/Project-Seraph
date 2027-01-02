@@ -5,6 +5,7 @@
 ```sh
 python3 tools/check_repository.py
 python3 tools/run_checks.py --python
+python3 tools/run_checks.py --java  # requires a JDK; no Android UI or game process
 ```
 
 Real-APK tests require explicit external `--inputs`, `--old`, or `--new` paths and are reported as skipped in source-only CI. External Il2CppDumper/IDA/Ghidra tool distributions and their generated templates are not bundled; obtain those analysis dependencies separately for the appropriate runtime.

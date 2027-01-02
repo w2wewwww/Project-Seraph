@@ -3,8 +3,6 @@ package org.seraph.offlinehelper;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -24,7 +22,6 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.view.WindowManager;
-import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -71,6 +68,15 @@ final class GamePanel {
         if (overlay != null) overlay.dispose();
     }
 
+    // Observation only, exactly like ShopFix: never consume or replace the
+    // Activity's dispatchTouchEvent result and never create a touch-blocking view.
+    static void observeTouch(Activity activity, MotionEvent event) {
+        if (!ConfigModel.TARGET.equals(activity.getPackageName())) return;
+        WeakReference<Overlay> reference = overlays.get(activity);
+        Overlay overlay = reference == null ? null : reference.get();
+        if (overlay != null) overlay.observeTouch(event);
+    }
+
     private static final class Overlay {
         final Activity activity;
         final FrameLayout root;
@@ -78,7 +84,7 @@ final class GamePanel {
         final PanelEditor editor;
         final Handler handler = new Handler(Looper.getMainLooper());
         final LinearLayout window, body, table;
-        final Orb orb;
+        final CornerTapGesture cornerGesture = new CornerTapGesture();
         final TextView title, gate, deckLabel, statsLabel, status, message;
         final CheckBox master, dungeon, arcade, arcadeOverride;
         final Button[] modes = new Button[3];
@@ -90,13 +96,12 @@ final class GamePanel {
         boolean binding, disposed, adjusted;
         long seenRevision;
         int originalSoftInputMode;
-        float orbX, orbY, panelX, panelY;
+        float panelX, panelY;
         float panelScale = 1f;
         String lastGeometry = "";
 
         Overlay(Activity activity, FrameLayout root, ConfigStore store, PanelEditor editor) {
             this.activity = activity; this.root = root; this.store = store; this.editor = editor;
-            orbX = store.position("orb_x", 1f); orbY = store.position("orb_y", 0.82f);
             panelX = store.position("panel_x", 0f); panelY = store.position("panel_y", 0f);
             seenRevision = store.revision();
             window = column();
@@ -215,11 +220,6 @@ final class GamePanel {
             status = label("", 11, MUTED); addText(status);
             message = label(store.status(), 12, GREEN); addText(message);
 
-            orb = new Orb(activity);
-            orb.setElevation(dp(12));
-            orb.setOnClickListener(view -> visible(!editor.visible));
-            orb.setOnTouchListener(new Drag(orb, "orb", true));
-            root.addView(orb, new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.LEFT));
             root.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
             renderRows();
             controls();
@@ -228,10 +228,26 @@ final class GamePanel {
             else if (editor.pendingCapture != 0) handler.post(poll);
         }
 
+        void observeTouch(MotionEvent event) {
+            if (disposed || editor.visible) { cornerGesture.reset(); return; }
+            if (event.getActionMasked() == MotionEvent.ACTION_CANCEL || event.getPointerCount() != 1) {
+                cornerGesture.reset(); return;
+            }
+            if (event.getActionMasked() != MotionEvent.ACTION_UP) return;
+            Rect safe = bounds();
+            // MotionEvent coordinates are relative to the Activity decor, which
+            // is this overlay root. The region follows real visible safe bounds
+            // across rotation, cutouts, system bars and freeform window resizing.
+            if (cornerGesture.release(event.getX(), event.getY(), safe.left, safe.top,
+                    safe.right, safe.bottom, dp(96), android.os.SystemClock.uptimeMillis())) {
+                visible(true);
+            }
+        }
+
         void visible(boolean show) {
             if (disposed) return;
             editor.visible = show;
-            orb.setSelected(show); orb.invalidate();
+            cornerGesture.reset();
             if (show) {
                 if (!adjusted) {
                     originalSoftInputMode = activity.getWindow().getAttributes().softInputMode;
@@ -467,10 +483,6 @@ final class GamePanel {
             window.setScaleX(panelScale); window.setScaleY(panelScale);
             window.setX(bounds.left + margin + panelX * Math.max(0, availableWidth - width * panelScale));
             window.setY(bounds.top + margin + panelY * Math.max(0, availableHeight - height * panelScale));
-            int diameter = Math.min(dp(44), Math.min(bounds.width(), bounds.height()));
-            size(orb, diameter, diameter);
-            orb.setX(bounds.left + orbX * Math.max(0, bounds.width() - diameter));
-            orb.setY(bounds.top + orbY * Math.max(0, bounds.height() - diameter));
             if (editor.visible) logGeometry();
         }
 
@@ -501,7 +513,6 @@ final class GamePanel {
                 if (action == MotionEvent.ACTION_DOWN) {
                     startX = event.getRawX(); startY = event.getRawY(); left = target.getX(); top = target.getY(); moved = false;
                     root.requestDisallowInterceptTouchEvent(true);
-                    if (target == orb) orb.setAlpha(1f);
                     return true;
                 }
                 if (action == MotionEvent.ACTION_MOVE) {
@@ -518,13 +529,12 @@ final class GamePanel {
                 }
                 if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                     root.requestDisallowInterceptTouchEvent(false);
-                    if (target == orb) orb.setAlpha(0.78f);
                     if (action == MotionEvent.ACTION_UP) {
                         if (moved) {
                             Rect bounds = movementBounds(target);
                             float x = Math.max(0f, Math.min(1f, (target.getX() - bounds.left) / Math.max(1f, bounds.width() - target.getWidth() * target.getScaleX())));
                             float y = Math.max(0f, Math.min(1f, (target.getY() - bounds.top) / Math.max(1f, bounds.height() - target.getHeight() * target.getScaleY())));
-                            if (target == orb) { orbX = x; orbY = y; } else { panelX = x; panelY = y; }
+                            panelX = x; panelY = y;
                             store.position(key, x, y);
                             logGeometry();
                         } else if (clickable) view.performClick();
@@ -541,7 +551,8 @@ final class GamePanel {
             handler.removeCallbacksAndMessages(null); root.removeCallbacks(placement);
             if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
             hideKeyboard(); restoreWindow();
-            root.removeView(window); root.removeView(orb);
+            cornerGesture.reset();
+            root.removeView(window);
         }
 
         void restoreWindow() {
@@ -565,7 +576,7 @@ final class GamePanel {
                 data.put("scale", panelScale);
                 FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams) window.getLayoutParams();
                 data.put("panel", new JSONArray(new float[] {window.getX(), window.getY(), layout.width * panelScale, layout.height * panelScale}));
-                data.put("orb", new JSONArray(new float[] {orb.getX(), orb.getY(), orb.getLayoutParams().width, orb.getLayoutParams().height}));
+                data.put("entryGesture", "bottom-left-triple-tap");
                 data.put("visible", editor.visible);
                 String serialized = data.toString();
                 if (!serialized.equals(lastGeometry)) {
@@ -666,27 +677,4 @@ final class GamePanel {
         int dp(int value) { return Math.round(value * activity.getResources().getDisplayMetrics().density); }
     }
 
-    private static final class Orb extends View {
-        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Orb(Context context) {
-            super(context);
-            setClickable(true); setFocusable(true); setAlpha(0.78f);
-            setContentDescription("Seraph 离线辅助，点击打开或关闭，拖动移动悬浮球");
-        }
-        @Override protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            float radius = Math.min(getWidth(), getHeight()) * 0.45f;
-            float x = getWidth() / 2f, y = getHeight() / 2f;
-            paint.setStyle(Paint.Style.FILL); paint.setColor(0x26202020); canvas.drawCircle(x, y, radius, paint);
-            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Math.max(1f, getResources().getDisplayMetrics().density));
-            paint.setColor(isSelected() ? 0xccb5d5bd : 0xaadddddd); canvas.drawCircle(x, y, radius, paint);
-            paint.setStyle(Paint.Style.FILL); paint.setColor(0xbbffffff); paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(radius * 0.83f);
-            Paint.FontMetrics font = paint.getFontMetrics(); canvas.drawText("S", x, y - (font.ascent + font.descent) / 2f, paint);
-        }
-        @Override public boolean performClick() { super.performClick(); return true; }
-        @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
-            super.onInitializeAccessibilityNodeInfo(info); info.setClassName(Button.class.getName());
-        }
-    }
 }

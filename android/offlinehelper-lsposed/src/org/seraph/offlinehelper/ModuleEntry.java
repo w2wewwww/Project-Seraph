@@ -5,6 +5,7 @@ import android.app.Application;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.MotionEvent;
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
@@ -31,6 +32,14 @@ public final class ModuleEntry implements IXposedHookLoadPackage {
                     startPreferences(activity);
                     try { GamePanel.attach(activity); }
                     catch (Throwable error) { XposedBridge.log("SeraphOfflineHelper: panel attach failed: " + error); }
+                }
+            });
+            XposedHelpers.findAndHookMethod(Activity.class, "dispatchTouchEvent", MotionEvent.class, new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam parameter) {
+                    Activity activity = (Activity) parameter.thisObject;
+                    if (ConfigModel.TARGET.equals(activity.getPackageName())) {
+                        GamePanel.observeTouch(activity, (MotionEvent) parameter.args[0]);
+                    }
                 }
             });
             XposedHelpers.findAndHookMethod(Activity.class, "onPause", new XC_MethodHook() {

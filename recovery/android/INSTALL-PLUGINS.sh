@@ -3,7 +3,7 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$HERE/common.sh"
 need_root;verify_plugin_files;verify_plugin_targets
 [ -z "$(pidof com.heavenburnsred.seraph 2>/dev/null || true)" ] || { echo '请先正常结束游戏；没有中断正在运行的游戏';exit 97; }
-STAGE="/data/local/tmp/seraph-plugins-r3-$(date +%s)-$$"
+STAGE="/data/local/tmp/seraph-plugins-r4-$(date +%s)-$$"
 [ ! -e "$STAGE" ] && [ ! -L "$STAGE" ];mkdir -m 755 "$STAGE";chcon u:object_r:shell_data_file:s0 "$STAGE"
 install_one(){
  p=$1;f=$2;c=$3;s=$4

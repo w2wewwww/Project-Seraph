@@ -21,6 +21,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--python', action='store_true', help='Run pure Python packaging and service-control tests.')
     parser.add_argument('--go', action='store_true', help='Run Go unit tests and vet in each module.')
+    parser.add_argument('--java', action='store_true', help='Run pure OfflineHelper configuration, editor, and corner-gesture checks.')
+    parser.add_argument('--javac', default='javac')
+    parser.add_argument('--java-bin', default='java')
     parser.add_argument('--go-bin', default='go')
     args = parser.parse_args()
     run([sys.executable, ROOT / 'tools/check_repository.py'])
@@ -31,6 +34,16 @@ def main():
             for directory in ['android/packaging', 'android/server-kit/tests']:
                 run([sys.executable, '-m', 'unittest', 'discover', '-s', '.', '-p', 'test_*.py'], ROOT / directory, env)
             run([sys.executable, ROOT / 'android/manager/tests/native_host_test.py', '--shell', '/bin/sh', '--work-root', Path(cache) / 'native-host'], ROOT, env)
+    if args.java:
+        source = ROOT / 'android/offlinehelper-lsposed'
+        with tempfile.TemporaryDirectory(prefix='seraph-java-checks-') as cache:
+            classes = Path(cache) / 'classes'
+            classes.mkdir()
+            names = ['ConfigModel.java', 'ConfigRepository.java', 'PanelEditor.java', 'CornerTapGesture.java']
+            tests = ['ConfigModelTest', 'PanelWorkflowTest', 'CornerTapGestureTest']
+            run([args.javac, '--release', '8', '-encoding', 'UTF-8', '-d', classes, *[source / 'src/org/seraph/offlinehelper' / name for name in names], *[source / 'tests' / (name + '.java') for name in tests]])
+            for name in tests:
+                run([args.java_bin, '-cp', classes, 'org.seraph.offlinehelper.' + name])
     if args.go:
         for module in GO_MODULES:
             run([args.go_bin, 'vet', './...'], ROOT / module)

@@ -9,10 +9,11 @@
   "modules": [
     {
       "package": "org.seraph.offlinehelper",
-      "versionName": "0.2.5",
-      "versionCode": 49,
-      "apkSha256": "f3781d8c905e973b679218cc0bd025f53905ff89eae1e56435c68dbde50f624a",
-      "sourceFingerprint": "7ca08df3a653dc5dac962176f4663e608552cda0c98fce71ef321f497f06e965"
+      "versionName": "0.2.6",
+      "versionCode": 50,
+      "entryGesture": "bottom-left-triple-tap",
+      "apkSha256": "d85d5ba5bee2b2fdec077bdfeba65052823bb0b894338480a2cf9f279a5c44c5",
+      "sourceFingerprint": "cacee8480dca7fcc384d78623dbc19adfc5b31ba55af8c6220f21cb971795d57"
     },
     {
       "package": "org.seraph.shopfix",
@@ -24,5 +25,8 @@
   ],
   "gameBinariesIncluded": false,
   "personalDataIncluded": false,
-  "publishedSourceValidation": "Historical local validation only; fresh repository CI results are recorded separately."
+  "publishedSourceValidation": "Historical local validation only; fresh repository CI results are recorded separately.",
+  "sourceUpdates": [
+    "OfflineHelper 0.2.6/50: lower-left rapid triple-tap entry; no floating orb"
+  ]
 }

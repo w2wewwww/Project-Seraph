@@ -38,9 +38,9 @@ service_ready(){
 
 # r3 plugin policy. APK hashes bind the audited package, version and certificate.
 OFFLINEHELPER_PACKAGE=org.seraph.offlinehelper
-OFFLINEHELPER_CODE=49
-OFFLINEHELPER_SHA=f3781d8c905e973b679218cc0bd025f53905ff89eae1e56435c68dbde50f624a
-OFFLINEHELPER_FILE=offlinehelper-0.2.5-v49-r3.apk
+OFFLINEHELPER_CODE=50
+OFFLINEHELPER_SHA=d85d5ba5bee2b2fdec077bdfeba65052823bb0b894338480a2cf9f279a5c44c5
+OFFLINEHELPER_FILE=offlinehelper-0.2.6-v50-corner.apk
 SHOPFIX_PACKAGE=org.seraph.shopfix
 SHOPFIX_CODE=48
 SHOPFIX_SHA=6ce3b5deca3e4f2c16b2657d19db70c9d00d4f90ef3fe30b6667d63e7a555837
